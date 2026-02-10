@@ -6,10 +6,10 @@
 
 | Name | GitHub | Email |
 |------|--------|-------|
-| Name 1 | [@SilverizedVGC](https://github.com/SilverizedVGC) | emeiredric.baluyot@sjsu.edu |
-| Name 2 | [@erickunx](https://github.com/erickunx) | eric.h.wang@sjsu.edu |
-| Name 3 | [@Dconstantin0](https://github.com/Dconstantin0) | daniel.constantino@sjsu.edu |
-| Name 4 | [@bigtony-256](https://github.com/bigtony-256) | anthony.robinson@sjsu.edu |
+| Edric Baluyot | [@SilverizedVGC](https://github.com/SilverizedVGC) | emeiredric.baluyot@sjsu.edu |
+| Eric Wang | [@erickunx](https://github.com/erickunx) | eric.h.wang@sjsu.edu |
+| Daniel Constantino | [@Dconstantin0](https://github.com/Dconstantin0) | daniel.constantino@sjsu.edu |
+| Anthony Robinson | [@bigtony-256](https://github.com/bigtony-256) | anthony.robinson@sjsu.edu |
 
 **Advisor:** [Advisor Name]
 
