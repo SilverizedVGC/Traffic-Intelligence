@@ -11,7 +11,7 @@
 | Daniel Constantino | [@Dconstantin0](https://github.com/Dconstantin0) | daniel.constantino@sjsu.edu |
 | Anthony Robinson | [@bigtony-256](https://github.com/bigtony-256) | anthony.robinson@sjsu.edu |
 
-**Advisor:** [Advisor Name]
+**Advisor:** Frank Lin
 
 ---
 
