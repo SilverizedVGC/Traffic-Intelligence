@@ -17,7 +17,8 @@
 
 ## Problem Statement
 
-[2-3 sentences describing the problem you're solving and why it matters]
+The problem we are addressing is the issue with apps that report traffic being delayed. This problem exists because by the time traffic shows up or an accident shows up on the map, you are already stuck in the traffic. This is due to there being a gap in time of map apps gathering data from the users, compiling it, and then realizing that a road is slow and showing up that is is red or orange. Not only this but they would also be reported that there is an accident by its users or when first responders get notified of the accident. By the time these markers get sent to those on the road, they are already stuck in the traffic and are unable to take a detour to reduce the amount of pileup. People that experience this are anyone that needs to commute on the road, not only those in personal passenger cars; even those taking public transportation, such as the bus, would have to go through this traffic.
+
 
 ## Solution
 
