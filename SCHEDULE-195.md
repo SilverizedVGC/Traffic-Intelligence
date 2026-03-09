@@ -52,19 +52,23 @@
 
 ## Meeting Notes
 
-### [Date] - [Advisor/Team] Meeting
+### 3/8/2026 - Team Meeting
 
 **Attendees:**
+Edric Baluyot
+Daniel Constantino
+Anthony Robinson
 
 **Discussion:**
--
+- Project report responsibilities
+- Advisor meetings
+- Future planning for project
 
 **Decisions:**
--
+- None
 
 **Action Items:**
-- [ ] [Task] - [Owner] - [Due]
-- [ ] [Task] - [Owner] - [Due]
+- [ ] Write Project Report - All - 3/13/2026
 
 ---
 
