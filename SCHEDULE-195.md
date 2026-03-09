@@ -68,9 +68,9 @@
 
 ---
 
-### [Date] - [Advisor/Team] Meeting
+### 03/08 - Team Meeting
 
-**Attendees:**
+**Attendees:** Edric Baluyot, Daniel Constantino, Anthony Robinson
 
 **Discussion:**
 -
