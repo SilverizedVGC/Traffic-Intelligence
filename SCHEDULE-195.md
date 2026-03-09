@@ -31,7 +31,7 @@
 
 | Date | Duration | Format | Attendees | Summary | Action Items |
 |------|----------|--------|-----------|---------|--------------|
-| 03/08 | 00:15 | Remote | Cedric, Daniel, Anthony | Discussion of project report responsibilities, advisor meetings, and future planning | Write project report |
+| 03/08 | 00:15 | Remote | Edric Baluyot, Daniel Constantino, Anthony Robinson | Discussion of project report responsibilities, advisor meetings, and future planning | Write project report |
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
