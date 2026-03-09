@@ -31,7 +31,7 @@
 
 | Date | Duration | Format | Attendees | Summary | Action Items |
 |------|----------|--------|-----------|---------|--------------|
-| | | In-person / Remote | | | |
+| 03/08 | 00:15 | Remote | Cedric, Daniel, Anthony | Discussion of project report responsibilities, advisor meetings, and future planning | Write project report |
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
