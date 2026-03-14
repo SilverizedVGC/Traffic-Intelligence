@@ -12,7 +12,7 @@
 
 | Date | Duration | Format | Attendees | Summary | Action Items |
 |------|----------|--------|-----------|---------|--------------|
-| | | In-person / Remote | | | |
+|3/13/26 |0:30 | Remote |Daniel Constantino, Edric Baluyot, Eric Wang  |Project idea needs to be ironed out; its scope, goal, and requirements are a little jumbled and need to be ironed out. Once ironed out, action plan will be presented to advisor. Further research and experimentation to be done  |Solidify Project goal, objective, etc.  Assign roles (Ie: Project manager, software developer, etc) |
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
