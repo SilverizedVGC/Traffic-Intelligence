@@ -12,7 +12,7 @@
 
 | Date | Duration | Format | Attendees | Summary | Action Items |
 |------|----------|--------|-----------|---------|--------------|
-| 3/13 | 00:20 | Remote | | | |
+| 3/13 | 00:20 | Remote |Edric Baluyot, Daniel Constantino, Eric Wang |Project idea needs to be ironed out. There's a little confusion regarding its scope and what it entails. Further research needs to be done, and roles are to be decided (project manager, software head, etc) |Iron out what we're working on, assign roles, research training ai more |
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
