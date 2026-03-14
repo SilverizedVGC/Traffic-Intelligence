@@ -12,7 +12,7 @@
 
 | Date | Duration | Format | Attendees | Summary | Action Items |
 |------|----------|--------|-----------|---------|--------------|
-| | | In-person / Remote | | | |
+| 3/13 | 00:20 | Remote | | | |
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
@@ -32,7 +32,7 @@
 | Date | Duration | Format | Attendees | Summary | Action Items |
 |------|----------|--------|-----------|---------|--------------|
 | 03/08 | 00:15 | Remote | Edric Baluyot, Daniel Constantino, Anthony Robinson | Discussion of project report responsibilities, advisor meetings, and future planning | Write project report |
-| | | In-person / Remote | | | |
+| 03/13 | 00:10 | In-person | Eric Wang, Edric Baluyot, Anthony Robinson | | |
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
@@ -88,7 +88,7 @@ Anthony Robinson
 
 ---
 
-### [Date] - [Advisor/Team] Meeting
+### 03/13 - Team Meeting
 
 **Attendees:**
 
@@ -104,19 +104,25 @@ Anthony Robinson
 
 ---
 
-### [Date] - [Advisor/Team] Meeting
+### 03/13 - Advisor Meeting
 
 **Attendees:**
+Daniel Constantino
+Edric Baluyot
+Eric Wang
+Frank Lin (Advisor)
 
 **Discussion:**
--
+- Settle roles for senior project
+- Discuss Hardware/Software Needs for Garage Predictor module
 
 **Decisions:**
--
+- Scaleability of project, from Garage to the surrounding area
 
 **Action Items:**
-- [ ] [Task] - [Owner] - [Due]
-- [ ] [Task] - [Owner] - [Due]
+- [ ] Finish project report - All Members - 3/13
+- [ ] Select Program Manager - All Members - Next Advisor Meeting
+- [ ] Decide on Ideas to Accomplish - All Members - Next Advisor Meeting
 
 ---
 
