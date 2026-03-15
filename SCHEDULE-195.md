@@ -32,7 +32,7 @@
 | Date | Duration | Format | Attendees | Summary | Action Items |
 |------|----------|--------|-----------|---------|--------------|
 | 03/08 | 00:15 | Remote | Edric Baluyot, Daniel Constantino, Anthony Robinson | Discussion of project report responsibilities, advisor meetings, and future planning | Write project report |
-| 03/13 | 00:10 | In-person | Eric Wang, Edric Baluyot, Anthony Robinson | | |
+| 03/13 | 00:10 | In-person | Eric Wang, Edric Baluyot, Anthony Robinson | confirmation on using hardware | prep for avisor meeting |
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
