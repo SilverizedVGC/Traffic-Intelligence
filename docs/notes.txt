@@ -1,0 +1,13 @@
+Edric's GTC notes, which are somewhat useful:
+On 3/16/26, Nvidia launched NemoClaw during the keynote, which is a more secure version of OpenClaw (https://github.com/openclaw/openclaw), an open-source project that blew up on GitHub.
+Although all code and integration will be written by hand, this will also help parse camera data through the APIs and help better predict traffic for our model.
+
+During the exhibits on 3/19/26:
+Flyte by Union: Python-based, uses Kubernetes to process and structure data, making it well-suited for building the back-end logic of the predictor.
+Databricks, like a free version of Google Colab, runs serverless so it can help compute quickly. Though they are working to integrate OpenClaw.
+Databricks can integrate to this repo, help connect the videos to parse them.
+Beamr: A new AI startup at GTC. To manage the high volume of video data, Beamr provides video compression on Nvidia GPUs.
+This can lead to significant data savings during ingestion and storage.
+TensorMesh: This service focuses on saving money on cloud compute and providing accessible hardware statistics to pinpoint anomalies.
+It is useful for scaling the predictor across multiple locations.
+Dynatrace: Once the predictor is live, Dynatrace can monitor end-to-end transactions to pinpoint errors, track costs, and ensure the system is running efficiently.
