@@ -33,7 +33,7 @@
 |------|----------|--------|-----------|---------|--------------|
 | 03/08 | 00:15 | Remote | Edric Baluyot, Daniel Constantino, Anthony Robinson | Discussion of project report responsibilities, advisor meetings, and future planning | Write project report |
 | 03/13 | 00:10 | In-person | Eric Wang, Edric Baluyot, Anthony Robinson | confirmation on using hardware | prep for advisor meeting |
-| 3/20 | 0:45 |  Remote |  Edric Baluyot, Daniel Constantino, Anthony Robinson, Eric Wang | discussing models and determining what hardware we have access to | meet with advisor with demo, see were we can get hardware, begin web development |
+| 3/20 | 0:45 |  Remote |  Edric Baluyot, Daniel Constantino, Anthony Robinson, Eric Wang |darkent/YOLO real-time detection progress, discussing models and determining what hardware we have access to | meet with advisor with demo, see were we can get hardware, begin web development |
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
@@ -102,6 +102,25 @@ Anthony Robinson
 - [ ] [Task] - [Owner] - [Due]
 - [ ] [Task] - [Owner] - [Due]
 
+---
+
+### 03/20 - Team Meeting
+
+**Attendees:** Edric Baluyot, Daniel Constantino, Anthony Robinson, Eric Wang
+
+**Discussion:**
+- determine models to use
+- hardware we have access
+- working on training darknet/YOLO for real time detection
+
+**Decisions:**
+- plan Meeting advisor
+- set up website for frontend
+
+**Action Items:**
+- [continue working on detection software] [Task] - [Owner] - [Due]
+- [ website development ] [Task] - [Owner] - [Due]
+- [ open claw ai for prediction ] 
 ---
 
 ### 03/13 - Advisor Meeting
