@@ -1,0 +1,6 @@
+train: C:/Users/Someone/Documents/yolov11_custom/train
+val: C:/Users/Someone/Documents/yolov11_custom/val
+
+nc: 11
+
+names: ["Airplane", "Bus", "Car", "Emergency Vehicle", "Motorcycle", "Sign", "Suv", "Train", "Truck", "Utility vehicle", "Van"]
