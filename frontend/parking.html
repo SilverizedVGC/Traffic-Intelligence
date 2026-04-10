@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parking Availability | TrafficIntelligence</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header compact-header">
+    <div class="brand-block">
+      <h1>TrafficIntelligence</h1>
+      <p class="lead">Parking availability (placeholder desc)</p>
+    </div>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a class="nav-link" href="index.html">Traffic</a>
+      <a class="nav-link active" href="parking.html">Parking</a>
+    </nav>
+  </header>
+
+  <main class="page-shell parking-layout">
+    <section aria-label="Parking availability placeholder cards">
+      <div id="parking-grid" class="parking-grid"></div>
+    </section>
+
+    <section class="table-panel" aria-labelledby="forecast-title">
+      <p id="forecast-title" class="forecast-title"></p>
+
+      <div class="table-wrap">
+        <table class="forecast-table">
+          <colgroup>
+            <col class="col-time-window" />
+            <col class="col-expected-demand" />
+            <col class="col-notes" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Time Window</th>
+              <th>Expected Demand</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="forecast-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="parking-data.js"></script>
+  <script src="parking.js"></script>
+</body>
+</html>
