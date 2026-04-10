@@ -34,7 +34,7 @@
 | 03/08 | 00:15 | Remote | Edric Baluyot, Daniel Constantino, Anthony Robinson | Discussion of project report responsibilities, advisor meetings, and future planning | Write project report |
 | 03/13 | 00:10 | In-person | Eric Wang, Edric Baluyot, Anthony Robinson | confirmation on using hardware | prep for advisor meeting |
 | 3/20 | 0:45 |  Remote |  Edric Baluyot, Daniel Constantino, Anthony Robinson, Eric Wang |darkent/YOLO real-time detection progress, discussing models and determining what hardware we have access to | meet with advisor with demo, see were we can get hardware, begin web development |
-| | | In-person / Remote | | | |
+| 4/10 | 0:25 | Remote | Edric Baluyot, Daniel Constantino, Anthony Robinson | frontend plans, hardware plans regarding camera feed and host machine specs, coordinating proof-of-concept and report | upload frontend w/ placeholder, work on report and demo presentation |
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
@@ -145,19 +145,26 @@ Frank Lin (Advisor)
 
 ---
 
-### [Date] - [Advisor/Team] Meeting
+### 4/10 - Team Meeting
 
 **Attendees:**
+Edric Baluyot
+Daniel Constantino
+Anthony Robinson
 
 **Discussion:**
--
+- Frontend planning
+- Hardware brainstorming about camera and host machine gpu
+- Report and proof-of-concept demo coordination
 
 **Decisions:**
--
+- Build frontend with placeholders
+- Report and demo
 
 **Action Items:**
-- [ ] [Task] - [Owner] - [Due]
-- [ ] [Task] - [Owner] - [Due]
+- [ ] Commit frontend - Anthony Robinson - ASAP
+- [ ] Finish report - All Members - 4/13
+- [ ] Proof-of-concept demo - All Members - 4/17
 
 ---
 
