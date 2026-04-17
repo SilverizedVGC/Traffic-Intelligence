@@ -70,8 +70,8 @@ Link to base dataset used to train image detection model: https://drive.google.c
 
 ```bash
 # Clone the repository
-git clone https://github.com/[org]/[repo].git
-cd [repo]
+git clone https://github.com/SJSU-CMPE-195/group-project-project-group-31.git
+cd group-project-project-group-31
 
 # Install dependencies
 [install command]
