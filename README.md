@@ -73,6 +73,8 @@ Link to base dataset used to train image detection model: https://drive.google.c
 git clone https://github.com/SJSU-CMPE-195/group-project-project-group-31.git
 cd group-project-project-group-31
 
+# Note: Some files are too large for GitHub so those need to be manually placed into the cloned repository (downloaded from Google Drive).
+
 # Install dependencies
 [install command]
 
