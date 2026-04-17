@@ -53,7 +53,7 @@ The problem we are addressing is the issue with apps that report traffic being d
 
 | Category | Technology |
 |----------|------------|
-| Frontend | |
+| Frontend | HTML website, implementing OpenStreetMap |
 | Backend | |
 | Database | |
 | Deployment | |
