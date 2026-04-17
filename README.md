@@ -1,6 +1,6 @@
-# Project Title
+# Traffic Intelligence 
 
-> One-line description of what your project does
+> Artifical Intelligence Models trained to predict future outcomes such as parking lot availability or closures based on prior and real time data
 
 ## Team
 
@@ -21,26 +21,25 @@ The problem we are addressing is the issue with apps that report traffic being d
 
 
 ## Solution
+Two AI models are trained to work together. The first will deal with real time object detection to get an idea for how many vehicles are entering, exiting, and if there are any objects like signs or weather conditions to possibly indicate any slowdowns. This output is then forwarded to another AI model that will mak a prediction based on the data from the previous model, as well as prior data it is trained on. This prediction is then uploaded onto a website for users to view. This prediction will be updated fairly frequently to give drivers the best chance at avoiding slowdowns. 
 
-[2-3 sentences describing your solution approach]
 
 ### Key Features
 
-- Feature 1
-- Feature 2
-- Feature 3
+- Real time data collection and identiifcation using AI Model You Only Look Once Version 26 (YOLOv26) 
+- Rapid prediction updates to give drivers an advanced heads up
+- Live website to display predictions and data collected 
 
 ---
 
 ## Demo
 
-[Link to demo video or GIF]
-
-**Live Demo:** [URL if deployed]
+Demo Video for real time object detection on pre-recorded video: https://drive.google.com/file/d/1Cmow_LZmfxy9R-_aKQzl_-F69hc_cAtv/view?usp=sharing
 
 ---
 
 ## Screenshots
+Link to base dataset used to train image detection model: https://drive.google.com/drive/folders/1clK4JSH8ECryUWrFyeg-8dnlhJAnp3bU?usp=drive_link
 
 | Feature | Screenshot |
 |---------|------------|
@@ -54,7 +53,7 @@ The problem we are addressing is the issue with apps that report traffic being d
 | Category | Technology |
 |----------|------------|
 | Frontend | HTML website, implementing OpenStreetMap |
-| Backend | |
+| Backend | yoloV26 AI model|
 | Database | |
 | Deployment | |
 
@@ -157,14 +156,15 @@ Use clear, descriptive commit messages:
 
 ## Acknowledgments
 
-- [Resource/Library/Person]
-- [Resource/Library/Person]
+- Real Time object detection model by Ultralytics; Yolo26 (https://docs.ultralytics.com/models/yolo26/)
+- 
+
 
 ---
 
 ## License
 
-This project is licensed under the <FILL IN> License - see the [LICENSE](LICENSE) file for details.
+
 
 ---
 
