@@ -48,6 +48,10 @@ Link to base dataset used to train image detection model: https://drive.google.c
 
 ---
 
+## What's Next (195B)
+- We plan on training and implementing the prediction phase of the project going forward. The real time image detection model appears to work pretty well. The main concern going forward is what we can do with that data using a model that makes predictions, and how fast that can update on a hosted website. For next semester then, both the prediction model and website should be functioning. More data will also be used to train the real time iamge detection model to ensure proper accuracy. 
+
+
 ## Tech Stack
 
 | Category | Technology |
@@ -63,8 +67,9 @@ Link to base dataset used to train image detection model: https://drive.google.c
 
 ### Prerequisites
 
-- [Prerequisite 1] v.X.X+
-- [Prerequisite 2] v.X.X+
+- [Prerequisite 1] Ultralytics Suite: Yolov26 Model https://docs.ultralytics.com/models/yolo26/
+- [Prerequisite 2] python3
+- (Optional, but makes running the model for the demo faster) Nvidia GPU (Ideally RTX 2000 and Higher) 
 
 ### Installation
 
@@ -76,7 +81,8 @@ cd group-project-project-group-31
 # Note: Some files are too large for GitHub so those need to be manually placed into the cloned repository (downloaded from Google Drive).
 
 # Install dependencies
-[install command]
+pip install ultralytics
+
 
 # Set up environment variables
 cp .env.example .env
@@ -169,5 +175,7 @@ Use clear, descriptive commit messages:
 
 
 ---
+
+
 
 *CMPE 195A/B - Senior Design Project | San Jose State University | Spring 2026*
