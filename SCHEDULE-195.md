@@ -35,7 +35,7 @@
 | 03/13 | 00:10 | In-person | Eric Wang, Edric Baluyot, Anthony Robinson | confirmation on using hardware | prep for advisor meeting |
 | 3/20 | 0:45 |  Remote |  Edric Baluyot, Daniel Constantino, Anthony Robinson, Eric Wang |darkent/YOLO real-time detection progress, discussing models and determining what hardware we have access to | meet with advisor with demo, see were we can get hardware, begin web development |
 | 4/10 | 0:25 | Remote | Edric Baluyot, Daniel Constantino, Anthony Robinson | frontend plans, hardware plans regarding camera feed and host machine specs, coordinating proof-of-concept and report | upload frontend w/ placeholder, work on report and demo presentation |
-| | | In-person / Remote | | | |
+|9/3 | 0:10| Remote | Edric Baluyot, Daniel Constantino, Anthony Robinson, Eric Wang| Quick meeting to discuss next steps in project | Finding data for second model for predictions, Train model for prediction By next month find a hosting site prioritize local hosting for now, Continue filling out placeholders for website, Provide data to try on frontend if possible|
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
 | | | In-person / Remote | | | |
