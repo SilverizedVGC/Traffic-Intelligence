@@ -1,0 +1,9 @@
+# Wrangler config for cloudflare-worker-proxy.js.
+# Put this file in the same folder as cloudflare-worker-proxy.js, then from
+# that folder run: npx wrangler login   (once)
+#                  npx wrangler deploy  (every time you want to (re)deploy)
+# See the comment at the top of cloudflare-worker-proxy.js for full steps.
+
+name = "sjsu-parking-proxy"
+main = "cloudflare-worker-proxy.js"
+compatibility_date = "2026-09-01"

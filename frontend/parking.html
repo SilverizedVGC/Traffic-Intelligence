@@ -10,7 +10,7 @@
   <header class="site-header compact-header">
     <div class="brand-block">
       <h1>TrafficIntelligence</h1>
-      <p class="lead">Parking availability (placeholder desc)</p>
+      <p class="lead">Garage availability (data provided by sjsuparkingstatus.sjsu.edu)</p>
     </div>
     <nav class="nav-links" aria-label="Main navigation">
       <a class="nav-link" href="index.html">Traffic</a>
@@ -19,7 +19,12 @@
   </header>
 
   <main class="page-shell parking-layout">
-    <section aria-label="Parking availability placeholder cards">
+    <section class="live-status-row">
+      <p id="live-status" class="live-status" aria-live="polite">Loading live garage data…</p>
+      <button id="refresh-btn" class="button-link" type="button">Refresh now</button>
+    </section>
+
+    <section aria-label="Parking availability cards">
       <div id="parking-grid" class="parking-grid"></div>
     </section>
 

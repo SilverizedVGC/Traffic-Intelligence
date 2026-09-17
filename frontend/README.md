@@ -14,3 +14,8 @@
 open `index.html` directly in a browser
 
 
+run instructions
+
+from /frontend:
+% npx wrangler login
+ - install required package
