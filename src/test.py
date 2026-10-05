@@ -1,0 +1,33 @@
+from ultralytics import YOLO
+from collections import defaultdict
+#library to create working list of classes based on 
+
+model = YOLO("best.pt")
+
+# Store unique track IDs separately for each class
+unique_ids_by_class = defaultdict(set)
+
+for result in model.track("test.mp4", stream=True):
+    if result.boxes.id is not None:
+        track_ids = result.boxes.id.int().cpu().tolist()
+        class_ids = result.boxes.cls.int().cpu().tolist()
+
+        for track_id, class_id in zip(track_ids, class_ids):
+            unique_ids_by_class[class_id].add(track_id)
+
+# Print and save results
+with open("results.txt", "w") as f:
+    total = 0
+
+    for class_id, track_ids in unique_ids_by_class.items():
+        class_name = model.names[class_id]
+        count = len(track_ids)
+        total += count
+
+        output = f"{class_name}: {count} unique detections"
+        print(output)
+        f.write(output + "\n")
+
+    output = f"Total unique detections: {total}"
+    print(output)
+    f.write(output + "\n")
