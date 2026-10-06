@@ -133,6 +133,23 @@
     renderForecastTable();
   }
 
+  // Commented out, but good to add this because some students may not know about South Campus garage as that tends to be empty.
+  /*
+  function renderTransitHint() {
+    const southCampus = state.lots.find((lot) => lot.id === "south-campus-garage");
+    const otherLots = state.lots.filter((lot) => lot.id !== "south-campus-garage");
+
+    const otherLotsAreFull =
+      otherLots.length > 0 &&
+      otherLots.every((lot) => (lot.openSpots ?? 0) <= 10 || lot.status === "Full" || lot.statusClass === "limited");
+
+    if (southCampus && southCampus.openSpots > 0 && otherLotsAreFull) {
+      liveStatusEl.innerHTML =
+        '<div class="transit-tip">Most garages are full or nearly full. Best option: park at South Campus Garage and take the SJSU shuttle or VTA bus 73 to campus.</div>';
+    }
+  }
+  */
+ 
   async function refresh() {
     if (refreshBtn) refreshBtn.disabled = true;
 

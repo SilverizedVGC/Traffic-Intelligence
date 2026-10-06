@@ -1,6 +1,8 @@
 (function () {
   const LIVE_DATA_URL = "https://sjsuparkingstatus.sjsu.edu/GarageStatusPlain";
 
+  const DAYS_OF_WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
   const DEFAULT_CAPACITY = 1000;
 
   const GARAGE_CAPACITY_OVERRIDES = {
@@ -41,9 +43,10 @@
       { timeWindow: "1:00 PM - 5:00 PM", expectedDemand: "Very High", notes: "notes" },
     ],
   ];
+  // Can we also have a forecast based on the day of the week? Note that Fridays are less busy than other weekdays.
 
   const PLACEHOLDER_FORECAST_BY_ID = {
-    "north-garage": PLACEHOLDER_FORECASTS[0],
+    "north-garage": PLACEHOLDER_FORECASTS[1],
     "west-garage": PLACEHOLDER_FORECASTS[1],
     "south-garage": PLACEHOLDER_FORECASTS[2],
     "south-campus-garage": PLACEHOLDER_FORECASTS[0],
