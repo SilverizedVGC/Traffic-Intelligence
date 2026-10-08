@@ -33,14 +33,14 @@ data_template = pd.read_csv("parkingdata.csv")
 #training template
 X = data_template["200"]
 #x = time 
-Y = data_template[["200","202","203","204","205"]]
+Y = data_template[["201","202","203","204","205"]]
 #y = occupancy on each day 
 
 #convert to array 
 X = X.values
 Y = Y.values
 
-#tts, train test split 
+#tts 
 X_train,X_test,Y_train,Y_test = tts(X,Y,test_size = 0.2)
 
 #convert array to tensors
@@ -51,7 +51,7 @@ Y_test = torch.Tensor(Y_test)
 predict2 = predict()
 
 #Model parameters
-parameter = nn.CrossEntropyLoss()
+parameter = nn.MSELoss()
 #Optimizer, learning rate, 
 optimizer = torch.optim.Adam(predict2.parameters(),lr = 0.1)
 #Adamlearning rate set to 0.1 for now due to limited sample size )
@@ -63,7 +63,7 @@ losses = []
 for i in range(epochs):
     Y_prediction = predict2.forward(X_train)
     #send the time?
-    loss = f.cross_entropy(Y_train,Y[0],5)
+    loss = parameter(Y_prediction,Y_train)
     losses.append(loss.detach().numpy())
 
     if i % 5 == 0:
