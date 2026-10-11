@@ -47,7 +47,7 @@ parameter = nn.MSELoss()
 optimizer = torch.optim.Adam(predict2.parameters(), lr=0.01)
 
 # training
-epochs = 50
+epochs = 5000
 losses = []
 for i in range(epochs):
     Y_prediction = predict2.forward(X_train)
@@ -60,5 +60,9 @@ for i in range(epochs):
     optimizer.zero_grad()
     loss.backward()
     optimizer.step()
+
+model_path = Path(__file__).resolve().with_name("predictv2_weights.pth")
+torch.save(predict2.state_dict(), model_path)
+print(f"Saved trained model weights to {model_path}")
 
 
