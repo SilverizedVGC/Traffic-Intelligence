@@ -2,6 +2,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as f
 import pandas as pd
+from pathlib import Path
 from sklearn.model_selection import train_test_split as tts
 
 # scikit-learn library
@@ -24,10 +25,9 @@ class predict(nn.Module):
 # randomize
 torch.manual_seed(121702)
 
-# should be executed in the same folder as the csv file for now
 # training data: column 200 is time; columns 201-205 are target occupancy values
 # convert to feature matrix with shape [n_samples, 1]
-data_template = pd.read_csv("parkingdata.csv")
+data_template = pd.read_csv(Path(__file__).resolve().with_name("parkingdata.csv"))
 X = data_template["200"].to_numpy(dtype=float).reshape(-1, 1)
 Y = data_template[["201", "202", "203", "204", "205"]].to_numpy(dtype=float)
 
