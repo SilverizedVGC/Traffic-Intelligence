@@ -10,7 +10,7 @@
   <header class="site-header compact-header">
     <div class="brand-block">
       <h1>TrafficIntelligence</h1>
-      <p class="lead">Parking availability (placeholder desc)</p>
+      <p class="lead">Live parking availability for SJSU garages.</p>
     </div>
     <nav class="nav-links" aria-label="Main navigation">
       <a class="nav-link" href="index.html">Traffic</a>
@@ -19,12 +19,22 @@
   </header>
 
   <main class="page-shell parking-layout">
-    <section aria-label="Parking availability placeholder cards">
+    <section aria-label="Parking availability">
+      <div class="parking-toolbar">
+        <p id="live-status" class="live-status" role="status" aria-live="polite">
+          Loading garage data…
+        </p>
+        <button id="refresh-btn" class="refresh-button" type="button">Refresh</button>
+      </div>
       <div id="parking-grid" class="parking-grid"></div>
     </section>
 
     <section class="table-panel" aria-labelledby="forecast-title">
-      <p id="forecast-title" class="forecast-title"></p>
+      <p id="forecast-title" class="forecast-title">Model prediction results</p>
+      <p class="card-description">
+        Predictions are model outputs for target columns 201–205. The training data
+        does not identify those targets by garage, so these values are not garage-specific.
+      </p>
 
       <div class="table-wrap">
         <table class="forecast-table">
@@ -35,9 +45,9 @@
           </colgroup>
           <thead>
             <tr>
-              <th>Time Window</th>
-              <th>Expected Demand</th>
-              <th>Notes</th>
+              <th>Model target</th>
+              <th>Predicted occupancy</th>
+              <th>Input time</th>
             </tr>
           </thead>
           <tbody id="forecast-body"></tbody>
