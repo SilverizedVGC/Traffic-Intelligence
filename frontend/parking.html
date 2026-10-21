@@ -30,7 +30,11 @@
     </section>
 
     <section class="table-panel" aria-labelledby="forecast-title">
-      <p id="forecast-title" class="forecast-title">Parking forecast</p>
+      <p id="forecast-title" class="forecast-title">Model prediction results</p>
+      <p class="card-description">
+        Predictions are model outputs for target columns 201–205. The training data
+        does not identify those targets by garage, so these values are not garage-specific.
+      </p>
 
       <div class="table-wrap">
         <table class="forecast-table">
@@ -41,9 +45,9 @@
           </colgroup>
           <thead>
             <tr>
-              <th>Time Window</th>
-              <th>Expected Demand</th>
-              <th>Notes</th>
+              <th>Model target</th>
+              <th>Predicted occupancy</th>
+              <th>Input time</th>
             </tr>
           </thead>
           <tbody id="forecast-body"></tbody>

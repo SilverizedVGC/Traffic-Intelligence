@@ -1,14 +1,18 @@
 import argparse
+import json
 import sys
+from datetime import datetime, timedelta
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 
 PARKING_FEED_URL = "https://sjsuparkingstatus.sjsu.edu/GarageStatusPlain"
 FRONTEND_DIRECTORY = Path(__file__).resolve().parent
+PREDICTION_DIRECTORY = FRONTEND_DIRECTORY.parent / "src" / "prediction NeuralNetwork"
+sys.path.insert(0, str(PREDICTION_DIRECTORY))
 
 
 class ParkingRequestHandler(SimpleHTTPRequestHandler):
@@ -16,7 +20,12 @@ class ParkingRequestHandler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(FRONTEND_DIRECTORY), **kwargs)
 
     def do_GET(self):
-        if urlsplit(self.path).path != "/api/parking":
+        path = urlsplit(self.path).path
+        if path == "/api/predictions":
+            self.serve_predictions()
+            return
+
+        if path != "/api/parking":
             super().do_GET()
             return
 
@@ -42,6 +51,59 @@ class ParkingRequestHandler(SimpleHTTPRequestHandler):
 
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def serve_predictions(self):
+        query = parse_qs(urlsplit(self.path).query)
+        supplied_time = query.get("time", [None])[0]
+        if supplied_time is None:
+            now = datetime.now()
+            rounded_minute = ((now.minute + 2) // 5) * 5
+            if rounded_minute == 60:
+                now += timedelta(hours=1)
+                rounded_minute = 0
+            time_value = now.hour * 100 + rounded_minute
+        else:
+            try:
+                time_value = int(supplied_time)
+            except ValueError:
+                self.send_json(400, {"error": "The time parameter must be HHMM."})
+                return
+
+        try:
+            from predictor import predict_occupancy
+
+            values = predict_occupancy(time_value)
+        except ValueError as error:
+            self.send_json(400, {"error": str(error)})
+            return
+        except (ImportError, FileNotFoundError, RuntimeError) as error:
+            self.log_error("Unable to load prediction model: %s", error)
+            self.send_json(
+                503,
+                {"error": "Prediction model unavailable. Check the Python dependencies and model weights."},
+            )
+            return
+
+        self.send_json(
+            200,
+            {
+                "inputTime": f"{time_value // 100:02d}:{time_value % 100:02d}",
+                "predictions": [
+                    {"targetColumn": str(201 + index), "occupancyPercent": round(value, 1)}
+                    for index, value in enumerate(values)
+                ],
+            },
+        )
+
+    def send_json(self, status, payload):
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Length", str(len(body)))

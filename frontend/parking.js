@@ -52,33 +52,64 @@
       card.addEventListener("click", () => {
         state.selectedLotId = card.dataset.lotId;
         renderParkingCards();
-        renderForecast();
       });
       card.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           state.selectedLotId = card.dataset.lotId;
           renderParkingCards();
-          renderForecast();
         }
       });
     });
   }
 
-  function renderForecast() {
+  async function renderForecast() {
     if (!forecastTitle || !forecastBody) return;
 
-    const selectedLot =
-      state.lots.find((lot) => lot.id === state.selectedLotId) || state.lots[0];
-    if (!selectedLot) {
-      forecastTitle.textContent = "Parking forecast";
-      forecastBody.innerHTML = "";
-      return;
-    }
+    forecastTitle.textContent = "Model prediction results";
+    forecastBody.replaceChildren();
 
-    forecastTitle.textContent = `Projected demand for ${selectedLot.name}`;
-    forecastBody.innerHTML =
-      '<tr><td colspan="3">Prediction model is not connected yet.</td></tr>';
+    const statusRow = document.createElement("tr");
+    const statusCell = document.createElement("td");
+    statusCell.colSpan = 3;
+    statusCell.textContent = "Loading predictions…";
+    statusRow.appendChild(statusCell);
+    forecastBody.appendChild(statusRow);
+
+    try {
+      const response = await fetch("/api/predictions", { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || `Prediction API returned HTTP ${response.status}`);
+      }
+      if (!Array.isArray(data.predictions) || data.predictions.length === 0) {
+        throw new Error("Prediction API returned no predictions.");
+      }
+
+      forecastBody.replaceChildren();
+      data.predictions.forEach((prediction) => {
+        const row = document.createElement("tr");
+        [
+          `Target ${prediction.targetColumn}`,
+          `${prediction.occupancyPercent}%`,
+          data.inputTime,
+        ].forEach((value) => {
+          const cell = document.createElement("td");
+          cell.textContent = value ?? "—";
+          row.appendChild(cell);
+        });
+        forecastBody.appendChild(row);
+      });
+    } catch (error) {
+      console.error("[parking] Could not load model predictions.", error);
+      forecastBody.replaceChildren();
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 3;
+      cell.textContent = "Predictions unavailable. Check the server and model setup.";
+      row.appendChild(cell);
+      forecastBody.appendChild(row);
+    }
   }
 
   function renderLiveStatus() {
