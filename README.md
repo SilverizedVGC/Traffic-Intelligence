@@ -18,16 +18,21 @@
 ## Problem Statement
 
 The problem we are addressing is the issue with apps that report traffic being delayed. This problem exists because by the time traffic shows up or an accident shows up on the map, you are already stuck in the traffic. This is due to there being a gap in time of map apps gathering data from the users, compiling it, and then realizing that a road is slow and showing up that is is red or orange. Not only this but they would also be reported that there is an accident by its users or when first responders get notified of the accident. By the time these markers get sent to those on the road, they are already stuck in the traffic and are unable to take a detour to reduce the amount of pileup. People that experience this are anyone that needs to commute on the road, not only those in personal passenger cars; even those taking public transportation, such as the bus, would have to go through this traffic.
-
+---
 
 ## Solution
 Two AI models are trained to work together. The first will deal with real time object detection to get an idea for how many vehicles are entering, exiting, and if there are any objects like signs or weather conditions to possibly indicate any slowdowns. This output is then forwarded to another AI model that will mak a prediction based on the data from the previous model, as well as prior data it is trained on. This prediction is then uploaded onto a website for users to view. This prediction will be updated fairly frequently to give drivers the best chance at avoiding slowdowns. 
+---
 
+## Prototype Scope 
+In its current state, the project does not work automatically, but runs in pieces. The workflow is as such: Two python scripts run the detection model with an mp4 to test (this will easily be changed to a live feed at a later date) and get a count of how many objects are detected after an interval of times (5 minutes, for example). The result gets put in two text files, one representing detections at the entrance of the garage, one representing detections at the exit of the garage. A python script subtracts the exits detected from the entrance to get a total number of new spots taken, which outputs to another easily readible text file. This then gets passed to the neural network module, which pulls data from the SJSU Parking status update website (https://sjsuparkingstatus.sjsu.edu/) and makes a prediction for that garage for the next 5 days based off prior data. 
+
+What remains to be done for the expo is the full automation of the entire process, as its current state mostly showcases all parts working individually. 
 
 ### Key Features
 
 - Real time data collection and identiifcation using AI Model You Only Look Once Version 26 (YOLOv26) 
-- Rapid prediction updates to give drivers an advanced heads up
+- Rapid prediction updates from a trained neural network model to give drivers an advanced heads up
 - Live website to display predictions and data collected 
 
 ---
@@ -48,16 +53,18 @@ Link to base dataset used to train image detection model: https://drive.google.c
 
 ---
 
-## What's Next (195B)
-- We plan on training and implementing the prediction phase of the project going forward. The real time image detection model appears to work pretty well. The main concern going forward is what we can do with that data using a model that makes predictions, and how fast that can update on a hosted website. For next semester then, both the prediction model and website should be functioning. More data will also be used to train the real time iamge detection model to ensure proper accuracy. 
+## Resources
+Basic neural network model was based off a series of tutorials from John Elder:
+https://www.youtube.com/watch?v=JHWqWIoac2I
 
 
-## Tech Stack
+
+## Technical Stack
 
 | Category | Technology |
 |----------|------------|
 | Frontend | HTML website, implementing OpenStreetMap |
-| Backend | yoloV26 AI model|
+| Backend | yoloV26 AI model, basic Neural Network using Pytorch, Pandas, scikit-learn|
 | Database | |
 | Deployment | |
 
@@ -99,6 +106,10 @@ model.predict(source = "test_vid.mp4", show = True, save = True, conf=0.5, line_
 # Run database migrations (if applicable)
 [migration command]
 ```
+
+
+## What's Next (195B)
+- We plan on training and implementing the prediction phase of the project going forward. The real time image detection model appears to work pretty well. The main concern going forward is what we can do with that data using a model that makes predictions, and how fast that can update on a hosted website. For next semester then, both the prediction model and website should be functioning. More data will also be used to train the real time iamge detection model to ensure proper accuracy. 
 
 ### Running Locally
 
