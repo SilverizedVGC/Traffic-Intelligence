@@ -1,0 +1,51 @@
+project_name: "Traffic Intelligence"
+project_type: "hybrid (ml,web)"            # web | mobile | api | ml | hardware | iot | embedded | hybrid
+
+impl_claim: "Artifical Intelligence trained to predict parking lot availability based on prior and real time data"
+
+languages: ["python", "css" , "javascript", "html"]
+hardware_required: true         # true for finished product, but as is with just testing, works without webcam for now
+
+setup:
+  - "pip install https://github.com/SJSU-CMPE-195/group-project-project-group-31/tree/main"
+  #install dependencies needed for project (ultralytics, PyTorch, pandas, scikit-learn,pathlib)
+  -"pip install ultralytics torch pandas scikit-learn,pathlib"
+build:
+  
+test:
+  #test to make sure all dependencies. chanage directory to run 1st phase (detection)
+  -"cd group-project-project-group-31/src/'Spots taken test'
+  - "ultralytics" #detection model dependencies; run in terminal to ensure it is installed
+  -"python3 src/torchtest.py" #check to ensure PyTorch is properly installed 
+run:
+  - #1: run EntranceScript & Exit Script; this simulates running the detection model at an entrance and exit of a garage. An mp4 has been provided to test both. Ideally, run both scripts at same time in two different terminals 
+  "python3 EntranceScript.py"
+  "python3 ExitScript.py"
+  #both should output a .txt file that counts the number of detections from the 1st model. now run merge.py to subtract the output of entrance from the output of exit, then output to a .txt file 
+  "python3 merge.py"
+  #this should result in a simple .txt that has the total number of new spots taken 
+
+  #2: Run the frontend by locally hosting a server, which loads the prediction model, takes the output from the previous merge.py, and displays its predictions on a website after pulling from the SJSU parking status website
+  -"cd"
+  -"cd group-project-project-group-31/frontend"
+  -"python3 server.py"
+  #to exit server, ctrl+c in terminal 
+
+mock_mode:                      # how a grader runs it WITHOUT your hardware
+  available: true
+  commands:
+    -"cd group-project-project-group-31/src/'Spots taken test'
+    -"python3 EntranceScript.py"
+    -"python3 ExitScript.py"
+    -"cd"
+    -"cd group-project-project-group-31/frontend"
+    -"python3 server.py"
+
+demo:
+  video: 
+    "https://drive.google.com/file/d/1Cmow_LZmfxy9R-_aKQzl_-F69hc_cAtv/view" #demo for detection model without outputting
+
+  screenshots: "https://drive.google.com/drive/folders/1k5ceWdLqAcfLUn6s56Ef-8g2orA_3x2L?usp=sharing"
+
+notes: 
+  "The current demo only tests the entire workflow with an mp4. For the finished product, the source for the detection model will simply be changed to a live camera feed, then the script will be run for a set amount of time "
