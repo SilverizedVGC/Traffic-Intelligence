@@ -114,10 +114,12 @@ model.predict(source = "test_vid.mp4", show = True, save = True, conf=0.5, line_
 ### Running Locally
 
 ```bash
-# Development mode
-[dev command]
+git clone https://github.com/SJSU-CMPE-195/group-project-project-group-31.git
+cd group-project-project-group-31
+py -m pip install ultralytics torch pandas scikit-learn
+py frontend\server.py
+Traffic Intelligence is serving at http://xxx.x.x.x:xxxx/
 
-# The app will be available at http://localhost:XXXX
 ```
 
 ### Running Tests
@@ -149,7 +151,7 @@ model.predict(source = "test_vid.mp4", show = True, save = True, conf=0.5, line_
 
 ```
 .
-├── [folder]/           # Description
+├── frontend/           # Front end webpages
 ├── src/                # Source code files
 ├── tests/              # Test files
 ├── docs/               # Documentation files
