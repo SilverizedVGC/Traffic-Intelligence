@@ -1,4 +1,4 @@
-# TrafficIntelligence Frontend Web APp
+# Traffic Intelligence Frontend Web APp
 
 
 ## Included pages

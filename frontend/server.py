@@ -33,7 +33,7 @@ class ParkingRequestHandler(SimpleHTTPRequestHandler):
             PARKING_FEED_URL,
             headers={
                 "Accept": "text/html",
-                "User-Agent": "TrafficIntelligence local parking demo",
+                "User-Agent": "Traffic Intelligence local parking demo",
             },
         )
 
@@ -113,7 +113,7 @@ class ParkingRequestHandler(SimpleHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Serve the TrafficIntelligence frontend and proxy the SJSU parking feed."
+        description="Serve the Traffic Intelligence frontend and proxy the SJSU parking feed."
     )
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8001)
@@ -121,14 +121,14 @@ def main():
 
     server = ThreadingHTTPServer((args.host, args.port), ParkingRequestHandler)
     print(
-        f"TrafficIntelligence is serving at http://{args.host}:{args.port}/",
+        f"Traffic Intelligence is serving at http://{args.host}:{args.port}/",
         file=sys.stdout,
         flush=True,
     )
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nStopping TrafficIntelligence server.", file=sys.stdout)
+        print("\nStopping Traffic Intelligence server.", file=sys.stdout)
     finally:
         server.server_close()
 
