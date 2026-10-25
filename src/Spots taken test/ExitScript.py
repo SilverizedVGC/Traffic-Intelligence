@@ -1,3 +1,4 @@
+import torch
 from ultralytics import YOLO
 from collections import defaultdict
 #library to create working list of classes based on 
@@ -7,7 +8,9 @@ model = YOLO("best.pt")
 # Store unique track IDs separately for each class
 unique_ids_by_class = defaultdict(set)
 
-for result in model.track("parkinggaragetest.mp4", stream=True):
+device_used = "cuda" if torch.cuda.is_available() else "cpu"
+
+for result in model.track("parkinggaragetest.mp4", device=device_used,stream=True):
     if result.boxes.id is not None:
         track_ids = result.boxes.id.int().cpu().tolist()
         class_ids = result.boxes.cls.int().cpu().tolist()

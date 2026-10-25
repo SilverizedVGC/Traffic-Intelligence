@@ -5,11 +5,34 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as functional
 
+# Model A output location: src/Spots taken test/spaces_occupied.txt
+YOLO_MODEL_OUTPUT_PATH = (
+    Path(__file__).resolve().parent.parent / "Spots taken test" / "spaces_occupied.txt"
+)
+
+# Note: Output is just a single number representing amount of occupied spaces.
+def get_yolo_output():
+    if not YOLO_MODEL_OUTPUT_PATH.exists():
+        raise FileNotFoundError(
+            f"YOLO model output file not found at {YOLO_MODEL_OUTPUT_PATH}"
+        )
+
+    with open(YOLO_MODEL_OUTPUT_PATH, "r") as f:
+        content = f.read().strip()
+
+    try:
+        occupied_spaces = int(content)
+    except ValueError:
+        raise ValueError(
+            f"Invalid content in YOLO model output file: {content}. Expected an integer."
+        )
+
+    return occupied_spaces
 
 class ParkingPredictor(nn.Module):
     def __init__(self):
         super().__init__()
-        self.n1 = nn.Linear(1, 16)
+        self.n1 = nn.Linear(2, 16) # For two inputs: time and occupied spaces
         self.n2 = nn.Linear(16, 16)
         self.out = nn.Linear(16, 5)
 
@@ -42,7 +65,13 @@ def predict_occupancy(time_value):
     if not (7 <= hour <= 21 and 0 <= minute < 60 and minute % 5 == 0):
         raise ValueError("Prediction time must be between 0700 and 2100 in 5-minute increments.")
 
-    model_input = torch.tensor([[float(time_value)]], dtype=torch.float32)
+    # Read the YOLO model output to get the number of occupied spaces
+    occupied_spaces = get_yolo_output()
+
+    # Prepare the input for the neural network model
+    model_input = torch.tensor([[float(time_value), float(occupied_spaces)]], dtype=torch.float32)
+
+    # Run the neural network model to get predictions
     with torch.no_grad():
         predictions = load_model()(model_input).squeeze(0).tolist()
 
