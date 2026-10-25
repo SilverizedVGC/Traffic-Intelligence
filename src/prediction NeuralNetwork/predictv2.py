@@ -27,6 +27,9 @@ torch.manual_seed(121702)
 
 # Column 200 is the time input; columns 201-205 are weekday occupancy percentages.
 data_template = pd.read_csv(Path(__file__).resolve().with_name("parkingdata.csv"))
+
+DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+
 X = data_template["200"].to_numpy(dtype=float).reshape(-1, 1)
 Y = data_template[["201", "202", "203", "204", "205"]].to_numpy(dtype=float)
 
@@ -60,6 +63,16 @@ for i in range(epochs):
     loss.backward()
     optimizer.step()
 
+# calculate loss for each weekday
+predict2.eval()
+
+with torch.no_grad():
+    Y_final = predict2(X_train)
+
+    for i, day in enumerate(DAYS):
+        day_loss = parameter(Y_final[:, i], Y_train[:, i])
+        print(f"{day}: loss {day_loss.item():.2f}")
+        
 model_path = Path(__file__).resolve().with_name("predictv2_weights.pth")
 torch.save(predict2.state_dict(), model_path)
 print(f"Saved trained model weights to {model_path}")
