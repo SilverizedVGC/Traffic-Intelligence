@@ -25,7 +25,7 @@ Two AI models are trained to work together. The first will deal with real time o
 ---
 
 ## Prototype Scope 
-In its current state, the project does not work automatically, but runs in pieces. The workflow is as such: Two python scripts run the detection model with an mp4 to test (this will easily be changed to a live feed at a later date) and get a count of how many objects are detected after an interval of times (5 minutes, for example). The result gets put in two text files, one representing detections at the entrance of the garage, one representing detections at the exit of the garage. A python script subtracts the exits detected from the entrance to get a total number of new spots taken, which outputs to another easily readible text file. This then gets passed to the neural network module, which pulls data from the SJSU Parking status update website (https://sjsuparkingstatus.sjsu.edu/) and makes a prediction for that garage for the next 5 days based off prior data. 
+In its current state, the project does not work automatically, but runs with a test mp4. The workflow is as such: Two python scripts run the detection model with an mp4 to test (this will easily be changed to a live feed at a later date) and get a count of how many objects are detected after an interval of times (5 minutes, for example). The result gets put in two text files, one representing detections at the entrance of the garage, one representing detections at the exit of the garage. A python script subtracts the exits detected from the entrance to get a total number of new spots taken, which outputs to another easily readible text file. This then gets passed to the neural network module, which pulls data from the SJSU Parking status update website (https://sjsuparkingstatus.sjsu.edu/) and makes a prediction for that garage for the next 5 days based off prior data. 
 
 What remains to be done for the expo is the full automation of the entire process, as its current state mostly showcases all parts working individually. 
 
@@ -41,10 +41,14 @@ What remains to be done for the expo is the full automation of the entire proces
 
 Demo Video for real time object detection on pre-recorded video: https://drive.google.com/file/d/1Cmow_LZmfxy9R-_aKQzl_-F69hc_cAtv/view?usp=sharing
 
+Demo Video for prototype run through: https://drive.google.com/file/d/1teojM2YfxrOe0_EKIh9tVYhSo17ZRxdN/view?usp=drive_link
+
 ---
 
 ## Screenshots
 Link to base dataset used to train image detection model: https://drive.google.com/drive/folders/1clK4JSH8ECryUWrFyeg-8dnlhJAnp3bU?usp=drive_link
+
+Link to screenshots of running pipeline: https://drive.google.com/drive/folders/1k5ceWdLqAcfLUn6s56Ef-8g2orA_3x2L?usp=drive_link
 
 | Feature | Screenshot |
 |---------|------------|
@@ -64,7 +68,7 @@ https://www.youtube.com/watch?v=JHWqWIoac2I
 | Category | Technology |
 |----------|------------|
 | Frontend | HTML website, implementing OpenStreetMap |
-| Backend | yoloV26 AI model, basic Neural Network using Pytorch, Pandas, scikit-learn|
+| Backend | yoloV26 AI model, basic Neural Network using Pytorch, Pandas, scikit-learn, certifi|
 | Database | |
 | Deployment | |
 
@@ -87,29 +91,32 @@ cd group-project-project-group-31
 
 # Note: Some files are too large for GitHub so those need to be manually placed into the cloned repository (downloaded from Google Drive).
 
-# Install dependencies
-pip install ultralytics
+  #install dependencies needed for project (ultralytics, PyTorch, pandas, scikit-learn,pathlib)
+  -"pip install ultralytics torch pandas scikit-learn,pathlib,certifi"
+
+ #test to make sure all dependencies. chanage directory to run 1st phase (detection)
+  -"cd group-project-project-group-31/src/'Spots taken test'
+  - "ultralytics" #detection model dependencies; run in terminal to ensure it is installed
+  -"python3 src/torchtest.py" #check to ensure PyTorch is properly installed 
 
 
-Run python file to test with video file named "test_vid.mp4" in the directory, or replace title with test video
-from ultralytics import YOLO
+- #1: run EntranceScript & Exit Script; this simulates running the detection model at an entrance and exit of a garage. An mp4 has been provided to test both. Ideally, run both scripts at same time in two different terminals 
+  "python3 EntranceScript.py"
+  "python3 ExitScript.py"
+  #both should output a .txt file that counts the number of detections from the 1st model. now run merge.py to subtract the output of entrance from the output of exit, then output to a .txt file 
+  "python3 merge.py"
+  #this should result in a simple .txt that has the total number of new spots taken 
 
-# model = YOLO("yolov26_custom.pt")
-model = YOLO("runs/detect/train2/weights/best.pt") 
-
-# model.predict(source = "500_test_small.mp4", show = True, save = True, conf=0.6, line_width = 2, save_crop = False, save_txt = False, show_labels = True, classes = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
-
-model.predict(source = "test_vid.mp4", show = True, save = True, conf=0.5, line_width = 2, save_crop = False, save_txt = False, show_labels = True, classes = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
-
-# "IMG_4851.mov", "IMG_3306.mov", "IMG_3376.mov"
-
-# Run database migrations (if applicable)
-[migration command]
+  #2: Run the frontend by locally hosting a server, which loads the prediction model, takes the output from the previous merge.py, and displays its predictions on a website after pulling from the SJSU parking status website
+  -"cd"
+  -"cd group-project-project-group-31/frontend"
+  -"python3 server.py"
+  #to exit server, ctrl+c in terminal 
 ```
 
 
-## What's Next (195B)
-- We plan on training and implementing the prediction phase of the project going forward. The real time image detection model appears to work pretty well. The main concern going forward is what we can do with that data using a model that makes predictions, and how fast that can update on a hosted website. For next semester then, both the prediction model and website should be functioning. More data will also be used to train the real time iamge detection model to ensure proper accuracy. 
+## What's Next 
+- We plan on automating the rest of the process. As is, the system runs individually using the test mp4s, but it has to be automated to run every few minutes with a live camera feed. This should be somewhat easy to implement, but as is it works with a test mp4. It moreso acts as a proof of concept for the entire workflow. We also plan on continuing to train the 2nd model, as again it is currently onyl trained on a small dataset. 
 
 ### Running Locally
 

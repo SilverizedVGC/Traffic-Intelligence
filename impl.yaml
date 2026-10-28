@@ -9,7 +9,7 @@ hardware_required: true         # true for finished product, but as is with just
 setup:
   - "pip install https://github.com/SJSU-CMPE-195/group-project-project-group-31/tree/main"
   #install dependencies needed for project (ultralytics, PyTorch, pandas, scikit-learn,pathlib)
-  -"pip install ultralytics torch pandas scikit-learn,pathlib"
+  -"pip install ultralytics torch pandas scikit-learn,pathlib,certifi"
 build:
   
 test:
@@ -44,8 +44,16 @@ mock_mode:                      # how a grader runs it WITHOUT your hardware
 demo:
   video: 
     "https://drive.google.com/file/d/1Cmow_LZmfxy9R-_aKQzl_-F69hc_cAtv/view" #demo for detection model without outputting
+    "https://drive.google.com/file/d/1teojM2YfxrOe0_EKIh9tVYhSo17ZRxdN/view?usp=sharing" #video of running throuhg the entire process using test mp4s
 
   screenshots: "https://drive.google.com/drive/folders/1k5ceWdLqAcfLUn6s56Ef-8g2orA_3x2L?usp=sharing"
 
 notes: 
   "The current demo only tests the entire workflow with an mp4. For the finished product, the source for the detection model will simply be changed to a live camera feed, then the script will be run for a set amount of time "
+  "What does not work: "
+   " Execution can sometimes fail to pull active data from sjsuparkingstatus (https://sjsuparkingstatus.sjsu.edu/) due to failure to verify certificates. This should be alleviated by installing Certifi (pip install certifi), however this will be investigated in the coming weeks"
+  "As a result, the program only works well on Windows computers, WSL and Linux implementations fail to fetch parking status."
+  "current Implementation of Phase 3: This model’s predictions are incredibly rough due to the limited data set it was trained off of, and again only applies to SJSU’s north garage. "
+  "Website Only hosted locally:"
+  "We have not figured out how to continuously keep our prototype running, so this implementation is one run through of prediction only, hosted locally on the machine doing the prediction and detection."
+"
