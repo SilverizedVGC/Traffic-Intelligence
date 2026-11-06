@@ -11,6 +11,8 @@ from urllib.parse import parse_qs, urlsplit
 
 PARKING_FEED_URL = "https://sjsuparkingstatus.sjsu.edu/GarageStatusPlain"
 FRONTEND_DIRECTORY = Path(__file__).resolve().parent
+# The model's five outputs (CSV columns 201-205) are weekday occupancy percentages.
+PREDICTION_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
 PREDICTION_DIRECTORY = FRONTEND_DIRECTORY.parent / "src" / "prediction NeuralNetwork"
 sys.path.insert(0, str(PREDICTION_DIRECTORY))
 
@@ -92,9 +94,14 @@ class ParkingRequestHandler(SimpleHTTPRequestHandler):
         self.send_json(
             200,
             {
+                "garageId": "north-garage",
                 "inputTime": f"{time_value // 100:02d}:{time_value % 100:02d}",
                 "predictions": [
-                    {"targetColumn": str(201 + index), "occupancyPercent": round(value, 1)}
+                    {
+                        "day": PREDICTION_DAYS[index],
+                        "targetColumn": str(201 + index),
+                        "occupancyPercent": round(value, 1),
+                    }
                     for index, value in enumerate(values)
                 ],
             },
