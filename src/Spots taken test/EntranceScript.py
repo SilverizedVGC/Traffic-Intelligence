@@ -23,6 +23,9 @@ with open("resultsIn.txt", "w") as f:
     total = 0
     for class_id, track_ids in unique_ids_by_class.items():
         class_name = model.names[class_id]
+        # Note: Ignore signs and planes (not vechicles) and VTA buses / light rail (those do not park in the garage)
+        if class_name in ["Airplane", "Bus", "Sign", "Train"]:
+            continue
         count = len(track_ids)
         total += count
 
