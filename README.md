@@ -10,8 +10,7 @@
 | Eric Wang | [@erickunx](https://github.com/erickunx) | eric.h.wang@sjsu.edu |
 | Daniel Constantino | [@Dconstantin0](https://github.com/Dconstantin0) | daniel.constantino@sjsu.edu |
 | Anthony Robinson | [@bigtony-256](https://github.com/bigtony-256) | anthony.robinson@sjsu.edu |
-
-**Advisor:** Frank Lin
+| **Advisor:** Frank Lin | [@franksjsu](https://github.com/franksjsu) | frank.lin@sjsu.edu |
 
 ---
 
