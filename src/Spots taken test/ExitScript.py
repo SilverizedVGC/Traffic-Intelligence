@@ -10,7 +10,10 @@ unique_ids_by_class = defaultdict(set)
 
 device_used = "cuda" if torch.cuda.is_available() else "cpu"
 
+# Comment out the following line to use live video feed instead of a video file
 for result in model.track("parkinggaragetest.mp4", device=device_used, stream=True):
+
+# for result in model.track(source=0, stream=True):  # Use this line for live video feed from webcam
     if result.boxes.id is not None:
         track_ids = result.boxes.id.int().cpu().tolist()
         class_ids = result.boxes.cls.int().cpu().tolist()
@@ -24,6 +27,7 @@ with open("resultsOut.txt", "w") as f:
 
     for class_id, track_ids in unique_ids_by_class.items():
         class_name = model.names[class_id]
+        # Note: Ignore signs and planes (not vechicles) and VTA buses / light rail (those do not park in the garage)
         if class_name in ["Airplane", "Bus", "Sign", "Train"]:
             continue
         count = len(track_ids)
