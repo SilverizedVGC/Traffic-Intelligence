@@ -1,0 +1,4 @@
+Car: 22 unique detections
+Suv: 6 unique detections
+Truck: 2 unique detections
+Total unique detections: 30

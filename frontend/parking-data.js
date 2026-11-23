@@ -1,7 +1,5 @@
 (function () {
-  const LIVE_DATA_URL = "https://sjsuparkingstatus.sjsu.edu/GarageStatusPlain";
-
-  const DAYS_OF_WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const LIVE_DATA_URL = "/api/parking";
 
   const DEFAULT_CAPACITY = 1000;
 
@@ -14,49 +12,9 @@
 
   const REFRESH_INTERVAL_MS = 60 * 1000;
 
-  const WORKER_PROXY_URL = "https://sjsu-parking-proxy.anthony-robinson.workers.dev";
+  const FETCH_STRATEGIES = [(url) => url];
 
-  const FETCH_STRATEGIES = WORKER_PROXY_URL
-    ? [() => WORKER_PROXY_URL]
-    : [
-        (url) => url,
-        (url) => `https://corsproxy.io/?url=${encodeURIComponent(url)}`,
-        (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-      ];
-
-
-  // these are PLACEHOLDERS for now
-  const PLACEHOLDER_FORECASTS = [
-    [
-      { timeWindow: "8:00 AM - 10:00 AM", expectedDemand: "Low", notes: "notes" },
-      { timeWindow: "10:00 AM - 1:00 PM", expectedDemand: "Medium", notes: "notes" },
-      { timeWindow: "1:00 PM - 5:00 PM", expectedDemand: "Medium", notes: "notes" },
-    ],
-    [
-      { timeWindow: "8:00 AM - 10:00 AM", expectedDemand: "Medium", notes: "notes" },
-      { timeWindow: "10:00 AM - 1:00 PM", expectedDemand: "Medium", notes: "notes" },
-      { timeWindow: "1:00 PM - 5:00 PM", expectedDemand: "High", notes: "notes" },
-    ],
-    [
-      { timeWindow: "8:00 AM - 10:00 AM", expectedDemand: "High", notes: "notes" },
-      { timeWindow: "10:00 AM - 1:00 PM", expectedDemand: "High", notes: "notes" },
-      { timeWindow: "1:00 PM - 5:00 PM", expectedDemand: "Very High", notes: "notes" },
-    ],
-  ];
-  // Can we also have a forecast based on the day of the week? Note that Fridays are less busy than other weekdays.
-
-  const PLACEHOLDER_FORECAST_BY_ID = {
-    "north-garage": PLACEHOLDER_FORECASTS[1],
-    "west-garage": PLACEHOLDER_FORECASTS[1],
-    "south-garage": PLACEHOLDER_FORECASTS[2],
-    "south-campus-garage": PLACEHOLDER_FORECASTS[0],
-  };
-
-  function forecastFor(id) {
-    return PLACEHOLDER_FORECAST_BY_ID[id] || PLACEHOLDER_FORECASTS[0];
-  }
-
-  // this is a fallback while i get the live fetch working
+  // Demo snapshot for use when the live feed is unavailable.
   const FALLBACK_SNAPSHOT_TIME = "9/17/2026, 10:30 AM";
   const FALLBACK_PARKING_DATA = {
     defaultLotId: "north-garage",
@@ -130,9 +88,6 @@
         ? { status: rawStatusText, statusClass: "moderate" }
         : statusFor(openSpots, capacity);
 
-    const capacityNote = capacityConfirmed
-      ? ""
-      : " — capacity is a placeholder until confirmed";
     const availabilityLine =
       pctFull != null
         ? `estimated ${Math.round(pctFull)}% full`
@@ -149,7 +104,6 @@
       address: address || null,
       mapUrl: mapUrl || null,
       description: availabilityLine,
-      forecast: forecastFor(id),
     };
   }
 
@@ -179,7 +133,6 @@
       address: null,
       mapUrl: null,
       description,
-      forecast: forecastFor(id),
     };
   }
 

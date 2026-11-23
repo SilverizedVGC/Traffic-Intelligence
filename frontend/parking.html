@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Parking Availability | TrafficIntelligence</title>
+  <title>Parking Availability | Traffic Intelligence</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="site-header compact-header">
     <div class="brand-block">
-      <h1>TrafficIntelligence</h1>
-      <p class="lead">Garage availability (data provided by sjsuparkingstatus.sjsu.edu)</p>
+      <h1>Traffic Intelligence</h1>
+      <p class="lead">Live parking availability for SJSU garages.</p>
     </div>
     <nav class="nav-links" aria-label="Main navigation">
       <a class="nav-link" href="index.html">Traffic</a>
@@ -19,19 +19,24 @@
   </header>
 
   <main class="page-shell parking-layout">
-    <section class="live-status-row">
-      <p id="live-status" class="live-status" aria-live="polite">Loading live garage data…</p>
-      <button id="refresh-btn" class="button-link" type="button">Refresh now</button>
-    </section>
-
-    <section aria-label="Parking availability cards">
+    <section aria-label="Parking availability">
+      <div class="parking-toolbar">
+        <p id="live-status" class="live-status" role="status" aria-live="polite">
+          Loading garage data…
+        </p>
+        <button id="refresh-btn" class="refresh-button" type="button">Refresh</button>
+      </div>
       <div id="parking-grid" class="parking-grid"></div>
     </section>
 
-    <section class="table-panel" aria-labelledby="forecast-title">
-      <p id="forecast-title" class="forecast-title"></p>
+    <section id="forecast-panel" class="table-panel" aria-labelledby="forecast-title">
+      <p id="forecast-title" class="forecast-title">North Garage predicted occupancy</p>
+      <p id="forecast-description" class="card-description">
+        Predicted occupancy by day of the week, based on the current time and the latest
+        North Garage space count.
+      </p>
 
-      <div class="table-wrap">
+      <div id="forecast-table-wrap" class="table-wrap">
         <table class="forecast-table">
           <colgroup>
             <col class="col-time-window" />
@@ -40,9 +45,9 @@
           </colgroup>
           <thead>
             <tr>
-              <th>Time Window</th>
-              <th>Expected Demand</th>
-              <th>Notes</th>
+              <th>Day</th>
+              <th>Predicted occupancy</th>
+              <th>Input time</th>
             </tr>
           </thead>
           <tbody id="forecast-body"></tbody>

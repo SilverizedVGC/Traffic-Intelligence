@@ -3,7 +3,21 @@
   const liveStatusEl = document.getElementById("live-status");
   const refreshBtn = document.getElementById("refresh-btn");
   const forecastTitle = document.getElementById("forecast-title");
+  const forecastDescription = document.getElementById("forecast-description");
+  const forecastTableWrap = document.getElementById("forecast-table-wrap");
   const forecastBody = document.getElementById("forecast-body");
+
+  // Predictions come from a model trained on North Garage data only.
+  const NORTH_GARAGE_ID = "north-garage";
+
+  // Model outputs (CSV columns 201-205) are Monday-Friday occupancy percentages.
+  const DAY_BY_TARGET_COLUMN = {
+    "201": "Monday",
+    "202": "Tuesday",
+    "203": "Wednesday",
+    "204": "Thursday",
+    "205": "Friday",
+  };
 
   if (!parkingGrid || !window.ParkingLive) {
     return;
@@ -15,7 +29,20 @@
     fetchedAt: null,
     sourceTimestampText: null,
     usingFallback: false,
+    predictions: null,
+    predictionError: null,
+    predictionsLoading: false,
   };
+
+  function selectLot(lotId) {
+    state.selectedLotId = lotId;
+    renderParkingCards();
+    if (lotId === NORTH_GARAGE_ID && !state.predictions && !state.predictionsLoading) {
+      loadPredictions();
+    } else {
+      renderForecast();
+    }
+  }
 
   function renderParkingCards() {
     parkingGrid.innerHTML = state.lots
@@ -50,51 +77,103 @@
 
     parkingGrid.querySelectorAll(".parking-card").forEach((card) => {
       card.addEventListener("click", () => {
-        state.selectedLotId = card.dataset.lotId;
-        renderParkingCards();
-        renderForecastTable();
+        selectLot(card.dataset.lotId);
       });
       card.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
-          state.selectedLotId = card.dataset.lotId;
-          renderParkingCards();
-          renderForecastTable();
+          selectLot(card.dataset.lotId);
         }
       });
     });
   }
 
-  // Placeholder demand-forecast table — restored as-is from the original
-  // design. Not derived from the live feed (SJSU doesn't provide one); each
-  // lot just carries static placeholder forecast content (see
-  // parking-data.js), shown here for whichever garage is selected.
-  function renderForecastTable() {
+  function setForecastMessage(message) {
+    forecastBody.replaceChildren();
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 3;
+    cell.textContent = message;
+    row.appendChild(cell);
+    forecastBody.appendChild(row);
+  }
+
+  async function loadPredictions() {
+    state.predictionsLoading = true;
+    state.predictionError = null;
+    renderForecast();
+
+    try {
+      const response = await fetch("/api/predictions", { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || `Prediction API returned HTTP ${response.status}`);
+      }
+      if (!Array.isArray(data.predictions) || data.predictions.length === 0) {
+        throw new Error("Prediction API returned no predictions.");
+      }
+      state.predictions = data;
+    } catch (error) {
+      console.error("[parking] Could not load model predictions.", error);
+      state.predictions = null;
+      state.predictionError = error.message;
+    } finally {
+      state.predictionsLoading = false;
+      renderForecast();
+    }
+  }
+
+  // Shows the weekday predictions only while North Garage is the selected garage.
+  function renderForecast() {
     if (!forecastTitle || !forecastBody) return;
 
-    const selectedLot =
-      state.lots.find((lot) => lot.id === state.selectedLotId) || state.lots[0];
+    const selectedLot = state.lots.find((lot) => lot.id === state.selectedLotId);
+    const isNorth = state.selectedLotId === NORTH_GARAGE_ID;
 
-    if (!selectedLot) {
-      forecastTitle.textContent = "";
-      forecastBody.innerHTML = "";
+    if (!isNorth) {
+      const lotName = selectedLot ? selectedLot.name : "this garage";
+      forecastTitle.textContent = "Predicted occupancy";
+      if (forecastDescription) {
+        forecastDescription.textContent = `Predictions are only available for North Garage, not ${lotName}. Select North Garage to see them.`;
+      }
+      if (forecastTableWrap) forecastTableWrap.hidden = true;
       return;
     }
 
-    forecastTitle.textContent = `Projected demand for ${selectedLot.name} (placeholder)`;
+    forecastTitle.textContent = "North Garage predicted occupancy";
+    if (forecastDescription) {
+      forecastDescription.textContent =
+        "Predicted occupancy by day of the week, based on the current time and the latest North Garage space count.";
+    }
+    if (forecastTableWrap) forecastTableWrap.hidden = false;
 
-    const forecast = selectedLot.forecast || [];
-    forecastBody.innerHTML = forecast
-      .map(
-        (entry) => `
-          <tr>
-            <td>${entry.timeWindow}</td>
-            <td>${entry.expectedDemand}</td>
-            <td>${entry.notes}</td>
-          </tr>
-        `
-      )
-      .join("");
+    if (state.predictionsLoading && !state.predictions) {
+      setForecastMessage("Loading predictions…");
+      return;
+    }
+    if (!state.predictions) {
+      setForecastMessage(
+        state.predictionError
+          ? `Predictions unavailable: ${state.predictionError}`
+          : "Predictions unavailable. Check the server and model setup."
+      );
+      return;
+    }
+
+    forecastBody.replaceChildren();
+    state.predictions.predictions.forEach((prediction) => {
+      const row = document.createElement("tr");
+      [
+        prediction.day || DAY_BY_TARGET_COLUMN[String(prediction.targetColumn)] || `Target ${prediction.targetColumn}`,
+        `${prediction.occupancyPercent}%`,
+        state.predictions.inputTime,
+      ].forEach((value) => {
+        const cell = document.createElement("td");
+        cell.textContent = value ?? "—";
+        row.appendChild(cell);
+      });
+      forecastBody.appendChild(row);
+    });
   }
 
   function renderLiveStatus() {
@@ -104,7 +183,9 @@
       const snapshotNote = state.sourceTimestampText
         ? `snapshot from ${state.sourceTimestampText}`
         : "";
-      liveStatusEl.textContent = `Live feed unavailable: ${snapshotNote} instead. (this will auto-refresh)`;
+      liveStatusEl.textContent = `Live feed unavailable. Showing demo data${
+        snapshotNote ? ` (${snapshotNote})` : ""
+      }; it will retry automatically.`;
       liveStatusEl.classList.add("error");
       return;
     }
@@ -114,7 +195,7 @@
       state.sourceTimestampText ||
       (state.fetchedAt ? state.fetchedAt.toLocaleTimeString() : "unknown time");
     const label = state.sourceTimestampText ? time : `${time} (this device's clock)`;
-    liveStatusEl.textContent = `Live data as of ${label}. Garage capacities are confirmed for known garages (1000-space placeholder for any other).`;
+    liveStatusEl.textContent = `Live data as of ${label}.`;
   }
 
   function applyData(data, usingFallback) {
@@ -130,7 +211,11 @@
 
     renderParkingCards();
     renderLiveStatus();
-    renderForecastTable();
+    if (state.selectedLotId === NORTH_GARAGE_ID) {
+      if (!state.predictionsLoading) loadPredictions();
+    } else {
+      renderForecast();
+    }
   }
 
   // Commented out, but good to add this because some students may not know about South Campus garage as that tends to be empty.
@@ -149,7 +234,7 @@
     }
   }
   */
- 
+
   async function refresh() {
     if (refreshBtn) refreshBtn.disabled = true;
 
@@ -164,7 +249,7 @@
       }
       if (liveStatusEl) {
         liveStatusEl.textContent =
-          'This page is open via file:// — browsers block live-data fetches from file:// pages, so this can never load here. Serve this folder over http:// instead (e.g. run "python3 -m http.server" from the frontend folder, then open http://localhost:8000/parking.html) and reload. Showing demo data until then.';
+          'This page is open via file:// — live data cannot load from a file URL. Start the project server with "py frontend\\server.py" from the repository folder, open http://127.0.0.1:8001/parking.html, and reload. Showing demo data until then.';
         liveStatusEl.classList.add("error");
       }
       if (refreshBtn) refreshBtn.disabled = false;
@@ -174,6 +259,14 @@
     if (liveStatusEl && !state.fetchedAt) {
       liveStatusEl.textContent = "Loading live garage data…";
       liveStatusEl.classList.remove("error");
+    }
+
+    if (!state.lots.length && window.FALLBACK_PARKING_DATA) {
+      applyData(window.FALLBACK_PARKING_DATA, true);
+      if (liveStatusEl) {
+        liveStatusEl.textContent =
+          "Loading live garage data; showing the saved snapshot in the meantime.";
+      }
     }
 
     try {
