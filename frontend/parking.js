@@ -6,6 +6,8 @@
   const forecastDescription = document.getElementById("forecast-description");
   const forecastTableWrap = document.getElementById("forecast-table-wrap");
   const forecastBody = document.getElementById("forecast-body");
+  const forecastControls = document.getElementById("forecast-controls");
+  const forecastTimeSelect = document.getElementById("forecast-time");
 
   // Predictions come from a model trained on North Garage data only.
   const NORTH_GARAGE_ID = "north-garage";
@@ -18,6 +20,30 @@
     "204": "Thursday",
     "205": "Friday",
   };
+
+  // JavaScript's Date.getDay() numbers for each weekday the model predicts.
+  const WEEKDAY_NUMBER = { Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5 };
+
+  // The next date that falls on dayName. Today counts unless a picked time
+  // (timeMinutes, minutes after midnight) has already passed, in which case
+  // it's next week's date. timeMinutes is null for "Now", which is always today.
+  function nextDateFor(dayName, timeMinutes) {
+    const now = new Date();
+    let daysAhead = (WEEKDAY_NUMBER[dayName] - now.getDay() + 7) % 7;
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    if (daysAhead === 0 && timeMinutes !== null && timeMinutes < nowMinutes) daysAhead = 7;
+    return {
+      date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysAhead),
+      isToday: daysAhead === 0,
+    };
+  }
+
+  // The model covers 7:00 AM-9:00 PM (the hours in parkingdata.csv).
+  const FIRST_MINUTE = 7 * 60;
+  const LAST_MINUTE = 21 * 60;
+  const PICKER_STEP_MINUTES = 30;
+  // Shown when "Now" is outside the model's hours, e.g. late at night.
+  const OUT_OF_HOURS_TIME = "0800";
 
   if (!parkingGrid || !window.ParkingLive) {
     return;
@@ -32,7 +58,73 @@
     predictions: null,
     predictionError: null,
     predictionsLoading: false,
+    // "now", or an HHMM string such as "0830".
+    selectedTime: "now",
   };
+  let predictionRequestId = 0;
+
+  function formatClock(totalMinutes) {
+    const hour24 = Math.floor(totalMinutes / 60);
+    const minute = totalMinutes % 60;
+    const suffix = hour24 >= 12 ? "PM" : "AM";
+    const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+    return `${hour12}:${String(minute).padStart(2, "0")} ${suffix}`;
+  }
+
+  function hhmmToMinutes(hhmm) {
+    const value = Number(String(hhmm).replace(":", ""));
+    return Math.floor(value / 100) * 60 + (value % 100);
+  }
+
+  function minutesToHhmm(totalMinutes) {
+    return String(Math.floor(totalMinutes / 60) * 100 + (totalMinutes % 60)).padStart(4, "0");
+  }
+
+  // Matches server.py: the current time rounded to the nearest 5 minutes.
+  function nowRoundedMinutes() {
+    const now = new Date();
+    return Math.round((now.getHours() * 60 + now.getMinutes()) / 5) * 5;
+  }
+
+  function isNowInModelHours() {
+    const minutes = nowRoundedMinutes();
+    return minutes >= FIRST_MINUTE && minutes <= LAST_MINUTE;
+  }
+
+  // The time actually sent to the server: "now" falls back to the morning when it's out of hours.
+  function effectiveTime() {
+    if (state.selectedTime === "now" && !isNowInModelHours()) return OUT_OF_HOURS_TIME;
+    return state.selectedTime;
+  }
+
+  function buildTimeOptions() {
+    if (!forecastTimeSelect) return;
+    // "Now" is only offered when the model has a prediction for the current time.
+    const options = isNowInModelHours()
+      ? [{ value: "now", label: `Now (${formatClock(nowRoundedMinutes())})`, disabled: false }]
+      : [];
+    for (let minute = FIRST_MINUTE; minute <= LAST_MINUTE; minute += PICKER_STEP_MINUTES) {
+      options.push({ value: minutesToHhmm(minute), label: formatClock(minute), disabled: false });
+    }
+
+    forecastTimeSelect.replaceChildren(
+      ...options.map((option) => {
+        const element = document.createElement("option");
+        element.value = option.value;
+        element.textContent = option.label;
+        element.disabled = option.disabled;
+        return element;
+      })
+    );
+    forecastTimeSelect.value = effectiveTime();
+  }
+
+  function demandLabel(percent) {
+    if (percent >= 90) return "Very high, likely full";
+    if (percent >= 70) return "High";
+    if (percent >= 40) return "Medium";
+    return "Low";
+  }
 
   function selectLot(lotId) {
     state.selectedLotId = lotId;
@@ -99,12 +191,34 @@
   }
 
   async function loadPredictions() {
+    const requestId = ++predictionRequestId;
     state.predictionsLoading = true;
     state.predictionError = null;
     renderForecast();
 
+    const time = effectiveTime();
+    const url = time === "now" ? "/api/predictions" : `/api/predictions?time=${time}`;
+
     try {
-      const response = await fetch("/api/predictions", { cache: "no-store" });
+      let response;
+      try {
+        response = await fetch(url, { cache: "no-store" });
+      } catch (networkError) {
+        throw new Error(
+          "the prediction server isn't responding. Check that python3 frontend/server.py is still running."
+        );
+      }
+
+      const contentType = response.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) {
+        // VS Code Live Server and other static servers answer /api/... with an HTML 404 page.
+        throw new Error(
+          response.status === 404
+            ? "this page isn't being served by frontend/server.py. Run python3 frontend/server.py and open http://127.0.0.1:8001/parking.html."
+            : `the prediction API returned HTTP ${response.status}.`
+        );
+      }
+
       const data = await response.json();
       if (!response.ok) {
         throw new Error(data.error || `Prediction API returned HTTP ${response.status}`);
@@ -112,14 +226,18 @@
       if (!Array.isArray(data.predictions) || data.predictions.length === 0) {
         throw new Error("Prediction API returned no predictions.");
       }
+      if (requestId !== predictionRequestId) return;
       state.predictions = data;
     } catch (error) {
+      if (requestId !== predictionRequestId) return;
       console.error("[parking] Could not load model predictions.", error);
       state.predictions = null;
       state.predictionError = error.message;
     } finally {
-      state.predictionsLoading = false;
-      renderForecast();
+      if (requestId === predictionRequestId) {
+        state.predictionsLoading = false;
+        renderForecast();
+      }
     }
   }
 
@@ -127,25 +245,40 @@
   function renderForecast() {
     if (!forecastTitle || !forecastBody) return;
 
-    const selectedLot = state.lots.find((lot) => lot.id === state.selectedLotId);
     const isNorth = state.selectedLotId === NORTH_GARAGE_ID;
 
     if (!isNorth) {
-      const lotName = selectedLot ? selectedLot.name : "this garage";
       forecastTitle.textContent = "Predicted occupancy";
       if (forecastDescription) {
-        forecastDescription.textContent = `Predictions are only available for North Garage, not ${lotName}. Select North Garage to see them.`;
+        forecastDescription.textContent = "Predictions are only available for North Garage.";
+        forecastDescription.hidden = false;
       }
       if (forecastTableWrap) forecastTableWrap.hidden = true;
+      if (forecastControls) forecastControls.hidden = true;
       return;
     }
 
-    forecastTitle.textContent = "North Garage predicted occupancy";
-    if (forecastDescription) {
-      forecastDescription.textContent =
-        "Predicted occupancy by day of the week, based on the current time and the latest North Garage space count.";
-    }
     if (forecastTableWrap) forecastTableWrap.hidden = false;
+    if (forecastControls) forecastControls.hidden = false;
+
+    const time = effectiveTime();
+    forecastTitle.textContent = "Predicted occupancy";
+
+    const notes = [];
+    const data = state.predictions;
+    const liveRow = data && data.predictions.find((prediction) => prediction.usesLiveCount);
+    if (liveRow) {
+      notes.push(
+        `Today's row blends in the live camera count of ${liveRow.liveOccupiedSpaces} spaces taken; the model alone predicts ${Math.round(liveRow.forecastPercent)}%.`
+      );
+    } else if (data && data.liveCountMissing) {
+      notes.push("No camera count was found in spaces_occupied.txt, so today's row is the model forecast only.");
+    }
+    // Only shown when there's something to point out about today's camera count.
+    if (forecastDescription) {
+      forecastDescription.textContent = notes.join(" ");
+      forecastDescription.hidden = notes.length === 0;
+    }
 
     if (state.predictionsLoading && !state.predictions) {
       setForecastMessage("Loading predictions…");
@@ -160,13 +293,23 @@
       return;
     }
 
+    // Each weekday forecast is shown against the next date that weekday falls on, in date order.
+    const timeMinutes = time === "now" ? null : hhmmToMinutes(time);
+    const rows = state.predictions.predictions
+      .map((prediction) => {
+        const day = prediction.day || DAY_BY_TARGET_COLUMN[String(prediction.targetColumn)];
+        return { prediction, ...nextDateFor(day, timeMinutes) };
+      })
+      .sort((a, b) => a.date - b.date);
+
     forecastBody.replaceChildren();
-    state.predictions.predictions.forEach((prediction) => {
+    rows.forEach(({ prediction, date, isToday }) => {
+      const dateLabel = date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
       const row = document.createElement("tr");
       [
-        prediction.day || DAY_BY_TARGET_COLUMN[String(prediction.targetColumn)] || `Target ${prediction.targetColumn}`,
-        `${prediction.occupancyPercent}%`,
-        state.predictions.inputTime,
+        isToday ? `${dateLabel} (today)` : dateLabel,
+        `${Math.round(prediction.occupancyPercent)}%`,
+        demandLabel(prediction.occupancyPercent),
       ].forEach((value) => {
         const cell = document.createElement("td");
         cell.textContent = value ?? "—";
@@ -211,6 +354,8 @@
 
     renderParkingCards();
     renderLiveStatus();
+    // Keeps the "Now" option's clock current on each refresh.
+    buildTimeOptions();
     if (state.selectedLotId === NORTH_GARAGE_ID) {
       if (!state.predictionsLoading) loadPredictions();
     } else {
@@ -287,6 +432,16 @@
 
   if (refreshBtn) {
     refreshBtn.addEventListener("click", refresh);
+  }
+
+  if (forecastTimeSelect) {
+    buildTimeOptions();
+    forecastTimeSelect.addEventListener("change", () => {
+      state.selectedTime = forecastTimeSelect.value;
+      // Clear the previous time's numbers so they aren't shown under the new title.
+      state.predictions = null;
+      if (state.selectedLotId === NORTH_GARAGE_ID) loadPredictions();
+    });
   }
 
   refresh();

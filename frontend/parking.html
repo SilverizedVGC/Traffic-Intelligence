@@ -30,10 +30,16 @@
     </section>
 
     <section id="forecast-panel" class="table-panel" aria-labelledby="forecast-title">
-      <p id="forecast-title" class="forecast-title">North Garage predicted occupancy</p>
+      <div class="forecast-header">
+        <p id="forecast-title" class="forecast-title">North Garage predicted occupancy</p>
+        <div id="forecast-controls" class="forecast-controls">
+          <label for="forecast-time">Arriving at</label>
+          <select id="forecast-time" class="time-select"></select>
+        </div>
+      </div>
       <p id="forecast-description" class="card-description">
-        Predicted occupancy by day of the week, based on the current time and the latest
-        North Garage space count.
+        Predicted occupancy by day of the week at the time you pick, from the model trained
+        on North Garage history.
       </p>
 
       <div id="forecast-table-wrap" class="table-wrap">
@@ -47,7 +53,7 @@
             <tr>
               <th>Day</th>
               <th>Predicted occupancy</th>
-              <th>Input time</th>
+              <th>Expected demand</th>
             </tr>
           </thead>
           <tbody id="forecast-body"></tbody>

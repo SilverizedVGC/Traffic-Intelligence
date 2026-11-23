@@ -21,8 +21,8 @@ TrafficIntelligence uses cameras at a garage's entrance and exit; a custom-train
  
 1. **Detection** `EntranceScript.py` and `ExitScript.py` run the YOLO26 model with Ultralytics' built-in object tracker on two recorded videos, one for the garage entrance and one for the exit. Each script counts unique tracked objects per class and writes the counts to `resultsIn.txt` or `resultsOut.txt`
 2. **Occupancy count** `merge.py` subtracts exits from entrances and writes the net number of spaces taken to `spaces_occupied.txt`.
-3. **Prediction** `frontend/server.py` loads the trained network (`predictv2_weights.pth`). On each request to `/api/predictions` it reads `spaces_occupied.txt`, predicts occupancy for the five weekdays at the requested time of day, and blends that forecast with the live camera count.
-4. **Website** The server hosts the site and proxies SJSU's live garage feed (`sjsuparkingstatus.sjsu.edu`) through `/api/parking`. The Parking page displays live status cards for all four garages, refreshes every 60 seconds and displays the model's predictions. The Traffic page is an OpenStreetMap map with a marker for each garage.
+3. **Prediction** `frontend/server.py` loads the trained network (`predictv2_weights.pth`). On each request to `/api/predictions` it predicts occupancy for the five weekdays at the requested time of day. When the request is for the current time on a weekday, today's row is blended with the live camera count from `spaces_occupied.txt` (the count describes the garage now, so it isn't applied to other days).
+4. **Website** The server hosts the site and proxies SJSU's live garage feed (`sjsuparkingstatus.sjsu.edu`) through `/api/parking`. The Parking page displays live status cards for all four garages, refreshes every 60 seconds and displays the model's predictions for North Garage, with a picker for the arrival time (7:00 AM–9:00 PM). The Traffic page is an OpenStreetMap map with a marker for each garage.
 **Incomplete:**
  
 - The stages don't run automatically yet, and detection requires video files instead of ideally a live feed
@@ -34,7 +34,7 @@ TrafficIntelligence uses cameras at a garage's entrance and exit; a custom-train
 | Object detection model | `src/Spots taken test/best.pt` | YOLO26m detecting vehicles |
 | Entrance and exit counters | `src/Spots taken test/EntranceScript.py`, `ExitScript.py` | Track objects across video frames and count unique track IDs per class |
 | Merge step | `src/Spots taken test/merge.py` | Computes net spaces taken |
-| Prediction model | `src/prediction NeuralNetwork/` | `predictv2.py` trains a small fully connected network (1 → 16 → 16 → 5) on `parkingdata.csv`. Input: time of day (HHMM). Output: occupancy % for 5 weekdays. `predictor.py` loads  the output with the live count
+| Prediction model | `src/prediction NeuralNetwork/` | `predictv2.py` trains a small fully connected network (1 → 16 → 16 → 5) on `parkingdata.csv`. Input: time of day (HHMM), scaled to 0–1 across 07:00–21:00. Output: occupancy for 5 weekdays, scaled to 0–1 (the scaling lives in `predictor.py` and both scripts use it). `predictor.py` loads the weights, turns the output back into percentages and blends today's row with the live count
 | Web server | `frontend/server.py` | Python HTTP server hosts the site, the prediction API and the SJparking webstie proxy |
 | Frontend | `frontend/*.html`, `*.js`, `styles.css` | HTML, CSS, JavaScript |
 | Detection training scripts | `src/train.py`, `add_train.py`, `resume.py`, `predict.py` | Train, extend, resume and visually check the YOLO model |
@@ -43,8 +43,10 @@ TrafficIntelligence uses cameras at a garage's entrance and exit; a custom-train
  
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| GET | `/api/predictions` | Predictions for the current time, rounded to the nearest 5 minutes |
-| GET | `/api/predictions?time=HHMM` | Predictions for a given time between `0700` and `2100` in 5-minute increments, returns HTTP 400 if time is invalid|
+| GET | `/api/predictions` | Predictions for the current time, rounded to the nearest 5 minutes. On a weekday, today's row is blended with the live camera count. Returns HTTP 400 outside 07:00–21:00 |
+| GET | `/api/predictions?time=HHMM` | Model forecast for a given time between `0700` and `2100` in 5-minute increments, returns HTTP 400 if time is invalid|
+
+Each prediction has `day`, `occupancyPercent` (the value the site shows), `forecastPercent` (the model alone), `usesLiveCount` and `liveOccupiedSpaces`. `liveCountMissing` is `true` when `spaces_occupied.txt` couldn't be read, in which case today's row is the forecast only.
 | GET | `/api/parking` | HTML from SJSU's garage status page, passed through to avoid CORS blocks. returns HTTP 502 if the feed can't be reached |
 
 ## Prerequisites
@@ -107,13 +109,15 @@ python3 frontend/server.py     # optional: --host 0.0.0.0 --port 8001
 - Traffic map: <http://127.0.0.1:8001/>
 - Parking availability and predictions: <http://127.0.0.1:8001/parking.html>
 Stop the server with `Ctrl+C`.
+
+Open the site through `server.py`'s address, not VS Code's Live Server or the file directly: `/api/predictions` and `/api/parking` only exist on `server.py`. If the page is opened another way, the prediction table says so.
  
 The repository already includes a `spaces_occupied.txt`, so you can skip Step 1 to look at the website quickly.
  
 **to retrain the models:**
  
 ```bash
-python3 "src/prediction NeuralNetwork/predictv2.py"   # retrains the prediction network and overwrites predictv2_weights.pth
+python3 "src/prediction NeuralNetwork/predictv2.py"   # retrains the prediction network, prints its error on held-out times (about 2 points) and overwrites predictv2_weights.pth
 cd src && python3 train.py                            # retrains YOLO26m (needs an NVIDIA GPU and the dataset from Installation step 7)
 ```
  
@@ -165,9 +169,12 @@ $ python3 frontend/server.py
 TrafficIntelligence is serving at http://127.0.0.1:8001/
  
 $ curl "http://127.0.0.1:8001/api/predictions?time=1315"
-{"inputTime": "13:15", "predictions": [{"targetColumn": "201", "occupancyPercent": 11.2},
- {"targetColumn": "202", "occupancyPercent": 11.0}, {"targetColumn": "203", "occupancyPercent": 11.0},
- {"targetColumn": "204", "occupancyPercent": 11.0}, {"targetColumn": "205", "occupancyPercent": 7.1}]}
+{"garageId": "north-garage", "inputTime": "13:15", "isNow": false, "liveCountMissing": false, "predictions": [
+ {"day": "Monday", "targetColumn": "201", "occupancyPercent": 97.6, "forecastPercent": 97.6, "usesLiveCount": false, "liveOccupiedSpaces": null},
+ {"day": "Tuesday", "targetColumn": "202", "occupancyPercent": 96.7, "forecastPercent": 96.7, "usesLiveCount": false, "liveOccupiedSpaces": null},
+ {"day": "Wednesday", "targetColumn": "203", "occupancyPercent": 96.7, "forecastPercent": 96.7, "usesLiveCount": false, "liveOccupiedSpaces": null},
+ {"day": "Thursday", "targetColumn": "204", "occupancyPercent": 97.0, "forecastPercent": 97.0, "usesLiveCount": false, "liveOccupiedSpaces": null},
+ {"day": "Friday", "targetColumn": "205", "occupancyPercent": 57.2, "forecastPercent": 57.2, "usesLiveCount": false, "liveOccupiedSpaces": null}]}
  
 $ curl "http://127.0.0.1:8001/api/predictions?time=2300"
 {"error": "Prediction time must be between 0700 and 2100 in 5-minute increments."}

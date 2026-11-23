@@ -190,42 +190,6 @@ a {
   margin-bottom: 0;
 }
 
-.live-status-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.live-status {
-  margin: 0;
-  padding: 0.75rem 1rem;
-  border-radius: 14px;
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  background: var(--accent-soft);
-  color: #bfe9fb;
-  font-size: 0.9rem;
-  flex: 1 1 320px;
-}
-
-.live-status.error {
-  border-color: rgba(239, 68, 68, 0.35);
-  background: rgba(239, 68, 68, 0.12);
-  color: #fecaca;
-}
-
-#refresh-btn {
-  flex: 0 0 auto;
-  cursor: pointer;
-}
-
-#refresh-btn:disabled {
-  opacity: 0.6;
-  cursor: default;
-  transform: none;
-}
-
 .parking-grid {
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 }
@@ -296,18 +260,6 @@ a {
 .card-description {
   color: var(--muted);
   line-height: 1.55;
-}
-
-.lot-address {
-  display: inline-block;
-  margin-top: 0.6rem;
-  font-size: 0.85rem;
-  color: var(--accent);
-  text-decoration: underline;
-}
-
-.lot-address:hover {
-  color: var(--text);
 }
 
 .available {
@@ -401,6 +353,48 @@ tr:last-child td {
   font-weight: 600;
 }
 
+/* Grid items default to their content's minimum width, so the 640px table was
+   stretching the whole page on phones. This lets the table scroll inside its panel. */
+.parking-layout > * {
+  min-width: 0;
+}
+
+.forecast-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.forecast-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.forecast-controls[hidden] {
+  display: none;
+}
+
+.time-select {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+  background: var(--panel-strong);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.time-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .parking-card {
   width: 100%;
   text-align: left;
@@ -410,12 +404,11 @@ tr:last-child td {
   color: var(--text);
 }
 
-.parking-card.selected {
-  outline: 3px solid #1f6feb;
-  outline-offset: 2px;
+button.parking-card {
+  background: var(--panel);
 }
 
-.parking-card:focus-visible {
-  outline: 3px solid var(--accent);
+.parking-card.selected {
+  outline: 3px solid #1f6feb;
   outline-offset: 2px;
 }
