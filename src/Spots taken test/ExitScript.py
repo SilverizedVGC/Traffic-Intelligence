@@ -10,7 +10,7 @@ unique_ids_by_class = defaultdict(set)
 
 device_used = "cuda" if torch.cuda.is_available() else "cpu"
 
-for result in model.track("parkinggaragetest.mp4", device=device_used,stream=True):
+for result in model.track("parkinggaragetest.mp4", device=device_used, stream=True):
     if result.boxes.id is not None:
         track_ids = result.boxes.id.int().cpu().tolist()
         class_ids = result.boxes.cls.int().cpu().tolist()
@@ -24,6 +24,8 @@ with open("resultsOut.txt", "w") as f:
 
     for class_id, track_ids in unique_ids_by_class.items():
         class_name = model.names[class_id]
+        if class_name in ["Airplane", "Bus", "Sign", "Train"]:
+            continue
         count = len(track_ids)
         total += count
 

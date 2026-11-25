@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Parking Availability | TrafficIntelligence</title>
+  <title>Parking Availability | Traffic Intelligence</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -29,14 +29,14 @@
       <div id="parking-grid" class="parking-grid"></div>
     </section>
 
-    <section class="table-panel" aria-labelledby="forecast-title">
-      <p id="forecast-title" class="forecast-title">Model prediction results</p>
-      <p class="card-description">
-        Predictions are model outputs for target columns 201–205. The training data
-        does not identify those targets by garage, so these values are not garage-specific.
+    <section id="forecast-panel" class="table-panel" aria-labelledby="forecast-title">
+      <p id="forecast-title" class="forecast-title">North Garage predicted occupancy</p>
+      <p id="forecast-description" class="card-description">
+        Predicted occupancy by day of the week, based on the current time and the latest
+        North Garage space count.
       </p>
 
-      <div class="table-wrap">
+      <div id="forecast-table-wrap" class="table-wrap">
         <table class="forecast-table">
           <colgroup>
             <col class="col-time-window" />
