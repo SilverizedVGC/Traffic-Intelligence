@@ -21,7 +21,7 @@ TrafficIntelligence uses cameras at a garage's entrance and exit; a custom-train
  
 1. **Detection** `EntranceScript.py` and `ExitScript.py` run the YOLO26 model with Ultralytics' built-in object tracker on two recorded videos, one for the garage entrance and one for the exit. Each script counts unique tracked objects per class and writes the counts to `resultsIn.txt` or `resultsOut.txt`
 2. **Occupancy count** `merge.py` subtracts exits from entrances and writes the net number of spaces taken to `spaces_occupied.txt`.
-3. **Prediction** `frontend/server.py` loads the trained network (`predictv2_weights.pth`). On each request to `/api/predictions` it reads `spaces_occupied.txt`, predicts occupancy for the five weekdays at the requested time of day, and blends that forecast with the live camera count.
+3. **Prediction** `frontend/server.py` routes `/api/predictions` to the North Garage predictor by default, or to the South Garage predictor when `garageId=south-garage` is provided. Each predictor reads the occupancy count and returns five weekday predictions for the requested time.
 4. **Website** The server hosts the site and proxies SJSU's live garage feed (`sjsuparkingstatus.sjsu.edu`) through `/api/parking`. The Parking page displays live status cards for all four garages, refreshes every 60 seconds and displays the model's predictions. The Traffic page is an OpenStreetMap map with a marker for each garage.
 **Incomplete:**
  
@@ -34,7 +34,7 @@ TrafficIntelligence uses cameras at a garage's entrance and exit; a custom-train
 | Object detection model | `src/Spots taken test/best.pt` | YOLO26m detecting vehicles |
 | Entrance and exit counters | `src/Spots taken test/EntranceScript.py`, `ExitScript.py` | Track objects across video frames and count unique track IDs per class |
 | Merge step | `src/Spots taken test/merge.py` | Computes net spaces taken |
-| Prediction model | `src/prediction NeuralNetwork/` | `predictv2.py` trains a small fully connected network (1 → 16 → 16 → 5) on `parkingdata.csv`. Input: time of day (HHMM). Output: occupancy % for 5 weekdays. `predictor.py` loads  the output with the live count
+| Prediction model | `src/prediction NeuralNetwork/` | `predictv2.py` trains the North Garage model (`predictv2_weights.pth`); the South Garage model uses `south_garage_weights.pth`. `predictor.py` and `predictor_south.py` load the corresponding model for weekday occupancy predictions. |
 | Web server | `frontend/server.py` | Python HTTP server hosts the site, the prediction API and the SJparking webstie proxy |
 | Frontend | `frontend/*.html`, `*.js`, `styles.css` | HTML, CSS, JavaScript |
 | Detection training scripts | `src/train.py`, `add_train.py`, `resume.py`, `predict.py` | Train, extend, resume and visually check the YOLO model |
@@ -43,9 +43,14 @@ TrafficIntelligence uses cameras at a garage's entrance and exit; a custom-train
  
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| GET | `/api/predictions` | Predictions for the current time, rounded to the nearest 5 minutes |
-| GET | `/api/predictions?time=HHMM` | Predictions for a given time between `0700` and `2100` in 5-minute increments, returns HTTP 400 if time is invalid|
+| GET | `/api/predictions` | North Garage predictions for the current time, rounded to the nearest 5 minutes |
+| GET | `/api/predictions?garageId=south-garage` | South Garage predictions for the current time |
+| GET | `/api/predictions?garageId=north-garage&time=HHMM` | North Garage predictions for a time between `0700` and `2100` in 5-minute increments |
+| GET | `/api/predictions?garageId=south-garage&time=HHMM` | South Garage predictions for a time between `0700` and `2100` in 5-minute increments |
+| GET | `/api/predictions?garageId=south-campus-garage` | Returns HTTP 400; South Campus predictions are not supported |
 | GET | `/api/parking` | HTML from SJSU's garage status page, passed through to avoid CORS blocks. returns HTTP 502 if the feed can't be reached |
+
+`garageId` accepts either underscore or hyphen spelling for North and South Garage (for example, `north_garage` or `north-garage`).
 
 ## Prerequisites
  

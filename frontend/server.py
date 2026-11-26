@@ -1,4 +1,5 @@
 import argparse
+from importlib import import_module
 import json
 import sys
 from datetime import datetime, timedelta
@@ -61,6 +62,18 @@ class ParkingRequestHandler(SimpleHTTPRequestHandler):
 
     def serve_predictions(self):
         query = parse_qs(urlsplit(self.path).query)
+        garage_id = query.get("garageId", ["north_garage"])[0].replace("_", "-")
+        if garage_id == "north-garage":
+            predictor_module = "predictor"
+        elif garage_id == "south-garage":
+            predictor_module = "predictor_south"
+        else:
+            self.send_json(
+                400,
+                {"error": "Predictions are only available for North Garage and South Garage."},
+            )
+            return
+
         supplied_time = query.get("time", [None])[0]
         if supplied_time is None:
             now = datetime.now()
@@ -77,8 +90,7 @@ class ParkingRequestHandler(SimpleHTTPRequestHandler):
                 return
 
         try:
-            from predictor import predict_occupancy
-
+            predict_occupancy = import_module(predictor_module).predict_occupancy
             values = predict_occupancy(time_value)
         except ValueError as error:
             self.send_json(400, {"error": str(error)})
@@ -94,7 +106,7 @@ class ParkingRequestHandler(SimpleHTTPRequestHandler):
         self.send_json(
             200,
             {
-                "garageId": "north-garage",
+                "garageId": garage_id,
                 "inputTime": f"{time_value // 100:02d}:{time_value % 100:02d}",
                 "predictions": [
                     {
