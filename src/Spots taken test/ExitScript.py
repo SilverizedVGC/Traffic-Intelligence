@@ -10,7 +10,7 @@ unique_ids_by_class = defaultdict(set)
 
 device_used = "cuda" if torch.cuda.is_available() else "cpu"
 
-for result in model.track("parkinggaragetest.mp4", device=device_used, stream=True):
+for result in model.track(0, device=device_used, stream=True):
     if result.boxes.id is not None:
         track_ids = result.boxes.id.int().cpu().tolist()
         class_ids = result.boxes.cls.int().cpu().tolist()
