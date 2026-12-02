@@ -1,38 +1,77 @@
 import torch
+import time
 from ultralytics import YOLO
 from collections import defaultdict
-#library to create working list of classes based on 
 
 model = YOLO("best.pt")
 
-# Store unique track IDs separately for each class
 unique_ids_by_class = defaultdict(set)
 
 device_used = "cuda" if torch.cuda.is_available() else "cpu"
 
-for result in model.track(0, device=device_used, stream=True):
-    if result.boxes.id is not None:
-        track_ids = result.boxes.id.int().cpu().tolist()
-        class_ids = result.boxes.cls.int().cpu().tolist()
+start_time = time.monotonic()
+duration = 20
 
-        for track_id, class_id in zip(track_ids, class_ids):
-            unique_ids_by_class[class_id].add(track_id)
+frames_with_detections = 0
+frames_with_ids = 0
 
-# Print and save results
-with open("resultsIn.txt", "w") as f:
-    total = 0
-    for class_id, track_ids in unique_ids_by_class.items():
+for result in model.track(
+    source=0,
+    device=device_used,
+    stream=True,
+    persist=True,
+    verbose=False
+):
+
+    if time.monotonic() - start_time >= duration:
+        break
+    boxes = result.boxes
+
+    if boxes is None or len(boxes) == 0:
+        continue
+
+    frames_with_detections += 1
+
+    print(f"\nDetections: {len(boxes)}")
+
+    if boxes.id is None:
+        print("No tracking IDs assigned")
+        continue
+
+    frames_with_ids += 1
+
+    track_ids = boxes.id.int().cpu().tolist()
+    class_ids = boxes.cls.int().cpu().tolist()
+
+    for track_id, class_id in zip(track_ids, class_ids):
+
         class_name = model.names[class_id]
-        # Note: Ignore signs and planes (not vechicles) and VTA buses / light rail (those do not park in the garage)
+
+        print(f"Class: {class_name}, Tracking ID: {track_id}")
+
+        unique_ids_by_class[class_id].add(track_id)
+
+# Print results
+print("\n--- FINAL RESULTS ---")
+
+print(f"Frames with detections: {frames_with_detections}")
+print(f"Frames with tracking IDs: {frames_with_ids}")
+
+total = 0
+
+with open("resultsIn.txt", "w") as f:
+
+    for class_id, track_ids in unique_ids_by_class.items():
+
+        class_name = model.names[class_id]
+
         if class_name in ["Airplane", "Bus", "Sign", "Train"]:
             continue
+
         count = len(track_ids)
         total += count
 
-        output = f"{class_name}: {count} unique detections"
-        print(output)
-        f.write(output + "\n")
-
     output = f"Total unique detections: {total}"
+
     print(output)
     f.write(output + "\n")
