@@ -26,7 +26,7 @@ class predict(nn.Module):
 torch.manual_seed(121702)
 
 # Column 200 is the time input; columns 201-205 are weekday occupancy percentages.
-data_template = pd.read_csv(Path(__file__).resolve().with_name("parkingdata.csv"))
+data_template = pd.read_csv(Path(__file__).resolve().with_name("parkingdata_south_mock.csv"))
 
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
 
@@ -73,6 +73,6 @@ with torch.no_grad():
         day_loss = parameter(Y_final[:, i], Y_train[:, i])
         print(f"{day}: loss {day_loss.item():.2f}")
         
-model_path = Path(__file__).resolve().with_name("predictv2_weights.pth")
+model_path = Path(__file__).resolve().with_name("south_garage_weights.pth")
 torch.save(predict2.state_dict(), model_path)
 print(f"Saved trained model weights to {model_path}")

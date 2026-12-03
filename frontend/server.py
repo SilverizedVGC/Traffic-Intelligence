@@ -1,3 +1,5 @@
+import ssl
+import certifi
 import argparse
 import json
 import sys
@@ -11,8 +13,6 @@ from urllib.parse import parse_qs, urlsplit
 
 PARKING_FEED_URL = "https://sjsuparkingstatus.sjsu.edu/GarageStatusPlain"
 FRONTEND_DIRECTORY = Path(__file__).resolve().parent
-# The model's five outputs (CSV columns 201-205) are weekday occupancy percentages.
-PREDICTION_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
 PREDICTION_DIRECTORY = FRONTEND_DIRECTORY.parent / "src" / "prediction NeuralNetwork"
 sys.path.insert(0, str(PREDICTION_DIRECTORY))
 
@@ -35,13 +35,24 @@ class ParkingRequestHandler(SimpleHTTPRequestHandler):
             PARKING_FEED_URL,
             headers={
                 "Accept": "text/html",
-                "User-Agent": "Traffic Intelligence local parking demo",
+                "User-Agent": "TrafficIntelligence local parking demo",
             },
         )
 
         try:
-            with urlopen(request, timeout=15) as response:
+           ssl_context = ssl.create_default_context(
+                cafile=certifi.where()
+            )
+           ssl_context.load_verify_locations(
+             cafile=str(FRONTEND_DIRECTORY / "InCommonRSAOVSSLCA3.pem")
+            )
+           with urlopen(
+               request,
+               timeout=15,
+               context=ssl_context
+           ) as response:
                 body = response.read()
+          
         except HTTPError as error:
             self.log_error("SJSU parking feed returned HTTP %s", error.code)
             self.send_error(502, "The SJSU parking feed returned an error.")
@@ -94,14 +105,9 @@ class ParkingRequestHandler(SimpleHTTPRequestHandler):
         self.send_json(
             200,
             {
-                "garageId": "north-garage",
                 "inputTime": f"{time_value // 100:02d}:{time_value % 100:02d}",
                 "predictions": [
-                    {
-                        "day": PREDICTION_DAYS[index],
-                        "targetColumn": str(201 + index),
-                        "occupancyPercent": round(value, 1),
-                    }
+                    {"targetColumn": str(201 + index), "occupancyPercent": round(value, 1)}
                     for index, value in enumerate(values)
                 ],
             },
@@ -120,7 +126,7 @@ class ParkingRequestHandler(SimpleHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Serve the Traffic Intelligence frontend and proxy the SJSU parking feed."
+        description="Serve the TrafficIntelligence frontend and proxy the SJSU parking feed."
     )
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8001)
@@ -128,14 +134,14 @@ def main():
 
     server = ThreadingHTTPServer((args.host, args.port), ParkingRequestHandler)
     print(
-        f"Traffic Intelligence is serving at http://{args.host}:{args.port}/",
+        f"TrafficIntelligence is serving at http://{args.host}:{args.port}/",
         file=sys.stdout,
         flush=True,
     )
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nStopping Traffic Intelligence server.", file=sys.stdout)
+        print("\nStopping TrafficIntelligence server.", file=sys.stdout)
     finally:
         server.server_close()
 
