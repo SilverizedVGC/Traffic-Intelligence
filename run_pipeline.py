@@ -25,6 +25,7 @@ DETECTION_SCRIPTS = {
     "ExitScript.py": "exit.log",
 }
 PARKING_CAPACITY = 1445  # must match predictor.py
+DELAY_BETWEEN_SCRIPTS = 8
 
 
 def format_elapsed(seconds):
@@ -59,8 +60,19 @@ def run_detection():
 
     processes = {}
     log_files = []
+    start = time.monotonic()
+    next_report = 10
+
+    def state(name):
+        if name not in processes:
+            return "waiting"
+        return "running" if processes[name].poll() is None else "done"
+
     try:
-        for script, log_name in DETECTION_SCRIPTS.items():
+        for index, (script, log_name) in enumerate(DETECTION_SCRIPTS.items()):
+            if index > 0:
+                print(f"  waiting before starting {script}...")
+                time.sleep(DELAY_BETWEEN_SCRIPTS)
             log_file = open(LOG_DIR / log_name, "w")
             log_files.append(log_file)
             # cwd matters: the scripts open best.pt, the .mp4 files and the
@@ -72,18 +84,17 @@ def run_detection():
                 stderr=subprocess.STDOUT,
             )
 
-        start = time.monotonic()
-        next_report = 10
-        while any(p.poll() is None for p in processes.values()):
-            time.sleep(0.5)
-            elapsed = time.monotonic() - start
-            if elapsed >= next_report:
-                status = ", ".join(
-                    f"{name}: {'running' if p.poll() is None else 'done'}"
-                    for name, p in processes.items()
-                )
-                print(f"  {format_elapsed(elapsed)} - {status}")
-                next_report += 10
+            while processes[script].poll() is None:
+                time.sleep(0.5)
+                elapsed = time.monotonic() - start
+                if elapsed >= next_report:
+                    status = ", ".join(f"{name}: {state(name)}" for name in DETECTION_SCRIPTS)
+                    print(f"  {format_elapsed(elapsed)} - {status}")
+                    next_report = (int(elapsed) // 10 + 1) * 10
+
+            if processes[script].returncode != 0:
+                break
+            print(f"  {format_elapsed(time.monotonic() - start)} - {script} finished")
     except KeyboardInterrupt:
         print("\ninterrupted. stopping detection scripts.")
         for p in processes.values():
@@ -123,7 +134,6 @@ def run_merge():
 
 def run_server(server_args):
     print("3/3: starting the server...")
-    print("  Parking page: http://127.0.0.1:8001/parking.html")
     server = subprocess.Popen([PYTHON, str(SERVER_SCRIPT), *server_args])
     try:
         server.wait()
