@@ -1,3 +1,4 @@
+import cv2
 import torch
 import time
 from ultralytics import YOLO
@@ -9,47 +10,70 @@ unique_ids_by_class = defaultdict(set)
 
 device_used = "cuda" if torch.cuda.is_available() else "cpu"
 
+# Initialize webcam using MJPEG
+cap = cv2.VideoCapture(0, cv2.CAP_V4L2)
+
+cap.set(cv2.CAP_PROP_FOURCC,
+        cv2.VideoWriter_fourcc(*'MJPG'))
+
+cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+
+if not cap.isOpened():
+    raise RuntimeError("Unable to open webcam")
+
 start_time = time.monotonic()
 duration = 20
 
 frames_with_detections = 0
 frames_with_ids = 0
 
-for result in model.track(
-    source=0,
-    device=device_used,
-    stream=True,
-    persist=True,
-    verbose=False
-):
+try:
+    while time.monotonic() - start_time < duration:
 
-    if time.monotonic() - start_time >= duration:
-        break
-    boxes = result.boxes
+        ret, frame = cap.read()
 
-    if boxes is None or len(boxes) == 0:
-        continue
+        if not ret:
+            print("Failed to retrieve frame")
+            continue
 
-    frames_with_detections += 1
+        #pass frame to YOLO
+        results = model.track(
+            source=frame,
+            device=device_used,
+            persist=True,
+            verbose=False
+        )
 
-    print(f"\nDetections: {len(boxes)}")
+        result = results[0]
+        boxes = result.boxes
 
-    if boxes.id is None:
-        print("No tracking IDs assigned")
-        continue
+        if boxes is None or len(boxes) == 0:
+            continue
 
-    frames_with_ids += 1
+        frames_with_detections += 1
 
-    track_ids = boxes.id.int().cpu().tolist()
-    class_ids = boxes.cls.int().cpu().tolist()
+        print(f"\nDetections: {len(boxes)}")
 
-    for track_id, class_id in zip(track_ids, class_ids):
+        if boxes.id is None:
+            print("No tracking IDs assigned")
+            continue
 
-        class_name = model.names[class_id]
+        frames_with_ids += 1
 
-        print(f"Class: {class_name}, Tracking ID: {track_id}")
+        track_ids = boxes.id.int().cpu().tolist()
+        class_ids = boxes.cls.int().cpu().tolist()
 
-        unique_ids_by_class[class_id].add(track_id)
+        for track_id, class_id in zip(track_ids, class_ids):
+
+            class_name = model.names[class_id]
+
+            print(f"Class: {class_name}, Tracking ID: {track_id}")
+
+            unique_ids_by_class[class_id].add(track_id)
+
+finally:
+    cap.release()
 
 # Print results
 print("\n--- FINAL RESULTS ---")
