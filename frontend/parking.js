@@ -7,8 +7,11 @@
   const forecastTableWrap = document.getElementById("forecast-table-wrap");
   const forecastBody = document.getElementById("forecast-body");
 
-  // Predictions come from a model trained on North Garage data only.
+  // All four garages use the same prediction table.
   const NORTH_GARAGE_ID = "north-garage";
+  const WEST_GARAGE_ID = "west-garage";
+  const SOUTH_GARAGE_ID = "south-garage";
+  const SOUTH_CAMPUS_GARAGE_ID = "south-campus-garage";
 
   // Model outputs (CSV columns 201-205) are Monday-Friday occupancy percentages.
   const DAY_BY_TARGET_COLUMN = {
@@ -29,16 +32,29 @@
     fetchedAt: null,
     sourceTimestampText: null,
     usingFallback: false,
-    predictions: null,
-    predictionError: null,
-    predictionsLoading: false,
+    predictionsByGarage: {},
+    predictionErrorsByGarage: {},
+    predictionsLoadingByGarage: {},
   };
+
+  function supportsPredictions(lotId) {
+    return [
+      NORTH_GARAGE_ID,
+      WEST_GARAGE_ID,
+      SOUTH_GARAGE_ID,
+      SOUTH_CAMPUS_GARAGE_ID,
+    ].includes(lotId);
+  }
 
   function selectLot(lotId) {
     state.selectedLotId = lotId;
     renderParkingCards();
-    if (lotId === NORTH_GARAGE_ID && !state.predictions && !state.predictionsLoading) {
-      loadPredictions();
+    if (
+      supportsPredictions(lotId) &&
+      !state.predictionsByGarage[lotId] &&
+      !state.predictionsLoadingByGarage[lotId]
+    ) {
+      loadPredictions(lotId);
     } else {
       renderForecast();
     }
@@ -98,75 +114,96 @@
     forecastBody.appendChild(row);
   }
 
-  async function loadPredictions() {
-    state.predictionsLoading = true;
-    state.predictionError = null;
+  async function loadPredictions(garageId) {
+    state.predictionsLoadingByGarage[garageId] = true;
+    state.predictionErrorsByGarage[garageId] = null;
     renderForecast();
 
     try {
-      const response = await fetch("/api/predictions", { cache: "no-store" });
+      const response = await fetch(
+        `/api/predictions?garageId=${encodeURIComponent(garageId)}`,
+        { cache: "no-store" }
+      );
       const data = await response.json();
       if (!response.ok) {
         throw new Error(data.error || `Prediction API returned HTTP ${response.status}`);
       }
+      if (data.garageId !== garageId) {
+        throw new Error(`Prediction API returned data for the wrong garage: ${data.garageId || "unknown"}.`);
+      }
       if (!Array.isArray(data.predictions) || data.predictions.length === 0) {
         throw new Error("Prediction API returned no predictions.");
       }
-      state.predictions = data;
+      state.predictionsByGarage[garageId] = data;
     } catch (error) {
       console.error("[parking] Could not load model predictions.", error);
-      state.predictions = null;
-      state.predictionError = error.message;
+      state.predictionsByGarage[garageId] = null;
+      state.predictionErrorsByGarage[garageId] = error.message;
     } finally {
-      state.predictionsLoading = false;
+      state.predictionsLoadingByGarage[garageId] = false;
       renderForecast();
     }
   }
 
-  // Shows the weekday predictions only while North Garage is the selected garage.
+  // Reuse the same forecast table for whichever garage is selected.
   function renderForecast() {
     if (!forecastTitle || !forecastBody) return;
 
-    const selectedLot = state.lots.find((lot) => lot.id === state.selectedLotId);
-    const isNorth = state.selectedLotId === NORTH_GARAGE_ID;
+    const garageId = state.selectedLotId;
+    const selectedLot = state.lots.find((lot) => lot.id === garageId);
 
-    if (!isNorth) {
-      const lotName = selectedLot ? selectedLot.name : "this garage";
+    if (!selectedLot || !supportsPredictions(garageId)) {
       forecastTitle.textContent = "Predicted occupancy";
       if (forecastDescription) {
-        forecastDescription.textContent = `Predictions are only available for North Garage, not ${lotName}. Select North Garage to see them.`;
+        forecastDescription.textContent = "Select a supported garage to see its predictions.";
       }
       if (forecastTableWrap) forecastTableWrap.hidden = true;
       return;
     }
 
-    forecastTitle.textContent = "North Garage predicted occupancy";
+    const predictions = state.predictionsByGarage[garageId];
+    const predictionError = state.predictionErrorsByGarage[garageId];
+    const predictionsLoading = state.predictionsLoadingByGarage[garageId];
+    const isMock = garageId !== NORTH_GARAGE_ID;
+
+    forecastTitle.textContent = `${selectedLot.name} predicted occupancy${isMock ? " (mock)" : ""}`;
     if (forecastDescription) {
-      forecastDescription.textContent =
-        "Predicted occupancy by day of the week, based on the current time and the latest North Garage space count.";
+      if (garageId === NORTH_GARAGE_ID) {
+        forecastDescription.textContent =
+          "Predicted occupancy by day of the week, based on the current time and the latest North Garage space count.";
+      } else if (garageId === SOUTH_GARAGE_ID) {
+        forecastDescription.textContent =
+          "Mock predicted occupancy by day of the week for South Garage.";
+      } else {
+        forecastDescription.textContent =
+          `Mock predicted occupancy by day of the week for ${selectedLot.name}.`;
+      }
+      if (predictions && predictions.timeAdjusted) {
+        forecastDescription.textContent += ` Outside the forecast window; showing ${predictions.inputTime}.`;
+      }
     }
     if (forecastTableWrap) forecastTableWrap.hidden = false;
 
-    if (state.predictionsLoading && !state.predictions) {
+    if (predictionsLoading && !predictions) {
       setForecastMessage("Loading predictions…");
       return;
     }
-    if (!state.predictions) {
+    if (!predictions) {
       setForecastMessage(
-        state.predictionError
-          ? `Predictions unavailable: ${state.predictionError}`
+        predictionError
+          ? `Predictions unavailable: ${predictionError}`
           : "Predictions unavailable. Check the server and model setup."
       );
       return;
     }
 
     forecastBody.replaceChildren();
-    state.predictions.predictions.forEach((prediction) => {
+    predictions.predictions.forEach((prediction) => {
       const row = document.createElement("tr");
       [
         prediction.day || DAY_BY_TARGET_COLUMN[String(prediction.targetColumn)] || `Target ${prediction.targetColumn}`,
         `${prediction.occupancyPercent}%`,
-        state.predictions.inputTime,
+        predictions.inputTime,
       ].forEach((value) => {
         const cell = document.createElement("td");
         cell.textContent = value ?? "—";
@@ -211,8 +248,10 @@
 
     renderParkingCards();
     renderLiveStatus();
-    if (state.selectedLotId === NORTH_GARAGE_ID) {
-      if (!state.predictionsLoading) loadPredictions();
+    if (supportsPredictions(state.selectedLotId)) {
+      if (!state.predictionsLoadingByGarage[state.selectedLotId]) {
+        loadPredictions(state.selectedLotId);
+      }
     } else {
       renderForecast();
     }
