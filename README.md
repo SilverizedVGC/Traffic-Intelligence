@@ -120,10 +120,12 @@ cd group-project-project-group-31
 ### Running Locally
 
 ```bash
-# Development mode
-[dev command]
+git clone https://github.com/SJSU-CMPE-195/group-project-project-group-31.git
+cd group-project-project-group-31
+py -m pip install ultralytics torch pandas scikit-learn
+py frontend\server.py
+Traffic Intelligence is serving at http://xxx.x.x.x:xxxx/
 
-# The app will be available at http://localhost:XXXX
 ```
 
 ### Running Tests
@@ -155,7 +157,7 @@ cd group-project-project-group-31
 
 ```
 .
-├── [folder]/           # Description
+├── frontend/           # Front end webpages
 ├── src/                # Source code files
 ├── tests/              # Test files
 ├── docs/               # Documentation files
