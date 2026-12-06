@@ -1,6 +1,7 @@
 import ssl
 import certifi
 import argparse
+import csv
 import json
 import sys
 from datetime import datetime, timedelta
@@ -15,6 +16,24 @@ PARKING_FEED_URL = "https://sjsuparkingstatus.sjsu.edu/GarageStatusPlain"
 FRONTEND_DIRECTORY = Path(__file__).resolve().parent
 PREDICTION_DIRECTORY = FRONTEND_DIRECTORY.parent / "src" / "prediction NeuralNetwork"
 sys.path.insert(0, str(PREDICTION_DIRECTORY))
+
+SUPPORTED_GARAGES = {"north-garage", "west-garage", "south-garage", "south-campus-garage"}
+
+
+# Temporary display data only, until garage-specific models are available.
+# Reuse the existing mock CSV with illustrative (not calibrated) scaling.
+MOCK_GARAGE_SCALE = {"west-garage": 0.9, "south-campus-garage": 0.35}
+
+
+def mock_predictions(garage_id, time_value):
+    with (PREDICTION_DIRECTORY / "parkingdata_south_mock.csv").open(newline="") as file:
+        for row in csv.DictReader(file):
+            if int(row["200"]) == time_value:
+                return [
+                    max(0.0, min(100.0, float(row[str(column)]) * MOCK_GARAGE_SCALE[garage_id]))
+                    for column in range(201, 206)
+                ]
+    raise ValueError("No mock predictions exist for this time.")
 
 
 class ParkingRequestHandler(SimpleHTTPRequestHandler):
@@ -40,24 +59,19 @@ class ParkingRequestHandler(SimpleHTTPRequestHandler):
         )
 
         try:
-           ssl_context = ssl.create_default_context(
-                cafile=certifi.where()
-            )
-           ssl_context.load_verify_locations(
-             cafile=str(FRONTEND_DIRECTORY / "InCommonRSAOVSSLCA3.pem")
-            )
-           with urlopen(
-               request,
-               timeout=15,
-               context=ssl_context
-           ) as response:
+            ssl_context = ssl.create_default_context(cafile=certifi.where())
+            certificate_path = FRONTEND_DIRECTORY / "InCommonRSAOVSSLCA3.pem"
+            if certificate_path.exists():
+                ssl_context.load_verify_locations(cafile=str(certificate_path))
+
+            with urlopen(request, timeout=15, context=ssl_context) as response:
                 body = response.read()
-          
+
         except HTTPError as error:
             self.log_error("SJSU parking feed returned HTTP %s", error.code)
             self.send_error(502, "The SJSU parking feed returned an error.")
             return
-        except (URLError, TimeoutError) as error:
+        except (URLError, TimeoutError, OSError) as error:
             self.log_error("Unable to reach SJSU parking feed: %s", error)
             self.send_error(502, "Unable to reach the SJSU parking feed.")
             return
@@ -72,7 +86,13 @@ class ParkingRequestHandler(SimpleHTTPRequestHandler):
 
     def serve_predictions(self):
         query = parse_qs(urlsplit(self.path).query)
+        garage_id = query.get("garageId", ["north-garage"])[0].replace("_", "-")
+        if garage_id not in SUPPORTED_GARAGES:
+            self.send_json(400, {"error": "Unknown garage.", "garageId": garage_id})
+            return
+
         supplied_time = query.get("time", [None])[0]
+        time_adjusted = False
         if supplied_time is None:
             now = datetime.now()
             rounded_minute = ((now.minute + 2) // 5) * 5
@@ -80,6 +100,10 @@ class ParkingRequestHandler(SimpleHTTPRequestHandler):
                 now += timedelta(hours=1)
                 rounded_minute = 0
             time_value = now.hour * 100 + rounded_minute
+            # Show the closest supported forecast time outside model hours.
+            adjusted_time = max(700, min(2100, time_value))
+            time_adjusted = adjusted_time != time_value
+            time_value = adjusted_time
         else:
             try:
                 time_value = int(supplied_time)
@@ -87,14 +111,29 @@ class ParkingRequestHandler(SimpleHTTPRequestHandler):
                 self.send_json(400, {"error": "The time parameter must be HHMM."})
                 return
 
-        try:
-            from predictor import predict_occupancy
+        hour, minute = divmod(time_value, 100)
+        if not (700 <= time_value <= 2100 and 0 <= minute < 60 and minute % 5 == 0):
+            self.send_json(400, {"error": "Prediction time must be between 0700 and 2100 in 5-minute increments."})
+            return
 
-            values = predict_occupancy(time_value)
+        try:
+            if garage_id == "north-garage":
+                from predictor import predict_occupancy
+                values = predict_occupancy(time_value)
+            elif garage_id == "south-garage":
+                from predictor_south import predict_occupancy
+                values = predict_occupancy(time_value)
+            else:
+                values = mock_predictions(garage_id, time_value)
         except ValueError as error:
             self.send_json(400, {"error": str(error)})
             return
-        except (ImportError, FileNotFoundError, RuntimeError) as error:
+        except FileNotFoundError as error:
+            self.log_error("Missing prediction file: %s", error)
+            missing_file = Path(error.filename).name if error.filename else "unknown file"
+            self.send_json(503, {"error": f"Missing prediction file: {missing_file}.", "garageId": garage_id})
+            return
+        except (ImportError, RuntimeError) as error:
             self.log_error("Unable to load prediction model: %s", error)
             self.send_json(
                 503,
@@ -105,6 +144,9 @@ class ParkingRequestHandler(SimpleHTTPRequestHandler):
         self.send_json(
             200,
             {
+                "garageId": garage_id,
+                "isMock": garage_id != "north-garage",
+                "timeAdjusted": time_adjusted,
                 "inputTime": f"{time_value // 100:02d}:{time_value % 100:02d}",
                 "predictions": [
                     {"targetColumn": str(201 + index), "occupancyPercent": round(value, 1)}

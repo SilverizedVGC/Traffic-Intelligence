@@ -7,7 +7,7 @@
   const forecastTableWrap = document.getElementById("forecast-table-wrap");
   const forecastBody = document.getElementById("forecast-body");
 
-  // Predictions are currently available for North and South Garage only.
+  // All four garages use the same prediction table.
   const NORTH_GARAGE_ID = "north-garage";
   const WEST_GARAGE_ID = "west-garage";
   const SOUTH_GARAGE_ID = "south-garage";
@@ -38,7 +38,12 @@
   };
 
   function supportsPredictions(lotId) {
-    return lotId === NORTH_GARAGE_ID || lotId === SOUTH_GARAGE_ID;
+    return [
+      NORTH_GARAGE_ID,
+      WEST_GARAGE_ID,
+      SOUTH_GARAGE_ID,
+      SOUTH_CAMPUS_GARAGE_ID,
+    ].includes(lotId);
   }
 
   function selectLot(lotId) {
@@ -140,43 +145,44 @@
     }
   }
 
-  // Show predictions only for the garages that have corresponding models.
+  // Reuse the same forecast table for whichever garage is selected.
   function renderForecast() {
     if (!forecastTitle || !forecastBody) return;
 
-    const selectedLot = state.lots.find((lot) => lot.id === state.selectedLotId);
-    const isNorth = state.selectedLotId === NORTH_GARAGE_ID;
-    const isSouth = state.selectedLotId === SOUTH_GARAGE_ID;
+    const garageId = state.selectedLotId;
+    const selectedLot = state.lots.find((lot) => lot.id === garageId);
 
-    if (!isNorth && !isSouth) {
-      const lotName = selectedLot ? selectedLot.name : "this garage";
+    if (!selectedLot || !supportsPredictions(garageId)) {
       forecastTitle.textContent = "Predicted occupancy";
       if (forecastDescription) {
-        forecastDescription.textContent = `Predictions are only available for North or South Garage, not ${lotName}. Select North or South Garage to see them.`;
+        forecastDescription.textContent = "Select a supported garage to see its predictions.";
       }
       if (forecastTableWrap) forecastTableWrap.hidden = true;
       return;
     }
 
-    if (isNorth) {
-      forecastTitle.textContent = "North Garage predicted occupancy";
-      if (forecastDescription) {
+    const predictions = state.predictionsByGarage[garageId];
+    const predictionError = state.predictionErrorsByGarage[garageId];
+    const predictionsLoading = state.predictionsLoadingByGarage[garageId];
+    const isMock = garageId !== NORTH_GARAGE_ID;
+
+    forecastTitle.textContent = `${selectedLot.name} predicted occupancy${isMock ? " (mock)" : ""}`;
+    if (forecastDescription) {
+      if (garageId === NORTH_GARAGE_ID) {
         forecastDescription.textContent =
           "Predicted occupancy by day of the week, based on the current time and the latest North Garage space count.";
-      }
-    }
-    if (isSouth) {
-      forecastTitle.textContent = "South Garage predicted occupancy";
-      if (forecastDescription) {
+      } else if (garageId === SOUTH_GARAGE_ID) {
         forecastDescription.textContent =
-          "Predicted occupancy by day of the week, based on the current time and the latest South Garage space count.";
+          "Mock predicted occupancy by day of the week for South Garage.";
+      } else {
+        forecastDescription.textContent =
+          `Mock predicted occupancy by day of the week for ${selectedLot.name}.`;
+      }
+      if (predictions && predictions.timeAdjusted) {
+        forecastDescription.textContent += ` Outside the forecast window; showing ${predictions.inputTime}.`;
       }
     }
     if (forecastTableWrap) forecastTableWrap.hidden = false;
-
-    const predictions = state.predictionsByGarage[state.selectedLotId];
-    const predictionError = state.predictionErrorsByGarage[state.selectedLotId];
-    const predictionsLoading = state.predictionsLoadingByGarage[state.selectedLotId];
 
     if (predictionsLoading && !predictions) {
       setForecastMessage("Loading predictions…");
