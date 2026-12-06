@@ -1,0 +1,4 @@
+certifi
+pytest>=8,<10
+pytest-cov>=6,<8
+playwright>=1.51,<2

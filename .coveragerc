@@ -1,0 +1,18 @@
+[run]
+relative_files = True
+source = .
+
+[report]
+include_namespace_packages = True
+include =
+    */frontend/server.py
+    frontend/server.py
+    */src/prediction NeuralNetwork/predictor.py
+    src/prediction NeuralNetwork/predictor.py
+    */src/prediction NeuralNetwork/predictor_south.py
+    src/prediction NeuralNetwork/predictor_south.py
+    */src/Spots taken test/merge.py
+    src/Spots taken test/merge.py
+    */run_pipeline.py
+    run_pipeline.py
+show_missing = True
