@@ -1,0 +1,9 @@
+Started UTC: 2026-12-07T02:21:21.228607+00:00
+Python: 3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]
+Platform: Windows-10-10.0.19045-SP0
+Logical CPUs: 16
+Server and clients: same local machine; models warmed before measurement.
+Upstream parking feed: simulated; no live SJSU requests or camera processing.
+North: saved occupancy count; South, West and South Campus: existing mock data/models.
+Each user sends six sequential requests; users start together.
+Latency and throughput include failed attempts, if any; no retries.
